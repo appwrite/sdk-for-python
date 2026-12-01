@@ -76,6 +76,7 @@ class VideosServiceTest(unittest.TestCase):
             "audioSampleRate": 48000.0,
             "timelineStatus": "ready",
             "timelineError": "The requested file is not a valid video or audio file (ffprobe: Invalid data found when processing input)",
+            "renditions": [],
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -162,6 +163,7 @@ class VideosServiceTest(unittest.TestCase):
             "audioSampleRate": 48000.0,
             "timelineStatus": "ready",
             "timelineError": "The requested file is not a valid video or audio file (ffprobe: Invalid data found when processing input)",
+            "renditions": [],
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -211,6 +213,7 @@ class VideosServiceTest(unittest.TestCase):
             "audioSampleRate": 48000.0,
             "timelineStatus": "ready",
             "timelineError": "The requested file is not a valid video or audio file (ffprobe: Invalid data found when processing input)",
+            "renditions": [],
         }
         headers = {'Content-Type': 'application/json'}
         m.request(

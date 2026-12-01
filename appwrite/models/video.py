@@ -3,6 +3,7 @@ from pydantic import Field, PrivateAttr, model_validator
 
 from .base_model import AppwriteModel
 from ..enums.video_timeline_status import VideoTimelineStatus
+from .video_rendition import VideoRendition
 
 
 class Video(AppwriteModel):
@@ -61,6 +62,8 @@ class Video(AppwriteModel):
         Thumbnail timeline job status: one of `pending`, `started`, `ready`, `skipped` (source has no video track) or `error`.
     timelineerror : str
         Why the timeline job failed. Empty unless `timelineStatus` is `error`.
+    renditions : List[VideoRendition]
+        Ready renditions of the video, lowest resolution first.
     """
 
     id: str = Field(..., alias='$id')
@@ -88,6 +91,7 @@ class Video(AppwriteModel):
     audiosamplerate: float = Field(..., alias='audioSampleRate')
     timelinestatus: VideoTimelineStatus = Field(..., alias='timelineStatus')
     timelineerror: str = Field(..., alias='timelineError')
+    renditions: List[VideoRendition] = Field(..., alias='renditions')
 
     @model_validator(mode='before')
     @classmethod
@@ -146,4 +150,6 @@ class Video(AppwriteModel):
             data['timelineStatus'] = 'pending'
         if 'timelineError' not in data and 'timelineerror' not in data:
             data['timelineError'] = ''
+        if 'renditions' not in data:
+            data['renditions'] = []
         return data
