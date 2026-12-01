@@ -116,7 +116,6 @@ class ProjectKeyScopes(Enum):
     REVIEWS_WRITE = "reviews.write"
     PRESENCES_READ = "presences.read"
     PRESENCES_WRITE = "presences.write"
-    VIDEOS_PLAY = "videos.play"
     VIDEOS_READ = "videos.read"
     VIDEOS_WRITE = "videos.write"
     DEDICATEDDATABASES_EXECUTE = "dedicatedDatabases.execute"
