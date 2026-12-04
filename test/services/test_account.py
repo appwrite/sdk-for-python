@@ -1705,7 +1705,7 @@ class AccountServiceTest(unittest.TestCase):
             headers=headers,
         )
         response = self.account.update_recovery_otp(
-            '<USER_ID>',
+            '<TOKEN_ID>',
             '<SECRET>',
             'password',
         )
@@ -1719,7 +1719,7 @@ class AccountServiceTest(unittest.TestCase):
         self.assertEqual(
             sent,
             {
-                'userId': '<USER_ID>',
+                'tokenId': '<TOKEN_ID>',
                 'secret': '<SECRET>',
                 'password': 'password',
             },
@@ -2196,7 +2196,7 @@ class AccountServiceTest(unittest.TestCase):
             headers=headers,
         )
         response = self.account.create_session(
-            '<USER_ID>',
+            '<TOKEN_ID>',
             '<SECRET>',
         )
         request = m.last_request
@@ -2209,7 +2209,7 @@ class AccountServiceTest(unittest.TestCase):
         self.assertEqual(
             sent,
             {
-                'userId': '<USER_ID>',
+                'tokenId': '<TOKEN_ID>',
                 'secret': '<SECRET>',
             },
         )

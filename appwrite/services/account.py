@@ -1790,19 +1790,19 @@ class Account(Service):
 
     def update_recovery_otp(
         self,
-        user_id: str,
+        token_id: str,
         secret: str,
         password: str,
     ) -> Token:
         """
-        Use this endpoint to complete the user password recovery process using the 6-digit code that was emailed by [createRecoveryOTP](https://appwrite.io/docs/references/cloud/client-web/account#createRecoveryOTP). Pass the **userId** of the user along with the **secret** code from the email and the new **password** to set. If confirmed, this route will return a 200 status code, the code is consumed and the user's password is updated.
+        Use this endpoint to complete the user password recovery process using the 6-digit code that was emailed by [createRecoveryOTP](https://appwrite.io/docs/references/cloud/client-web/account#createRecoveryOTP). Pass the token's `$id` that createRecoveryOTP returned as **tokenId**, along with the **secret** code from the email and the new **password** to set. If confirmed, this route will return a 200 status code, the code is consumed and the user's password is updated.
 
         The new password must satisfy the project's enabled password policies, including custom deny lists. Dictionary entries match the entire password case-sensitively; personal-data terms match substrings case-insensitively. Personal-data validation runs after token verification against the recovered user's ID, name, email, and phone, closing the previous recovery gap for profile-based checks. A rejected password leaves the existing credentials unchanged and the recovery token usable.
 
         Parameters
         ----------
-        user_id : str
-            User ID.
+        token_id : str
+            Token ID: the `$id` of the token createRecoveryOTP returned.
         secret : str
             Valid recovery OTP code.
         password : str
@@ -1820,13 +1820,13 @@ class Account(Service):
 
         api_path = '/account/recovery/otp'
         api_params = {}
-        if user_id is None:
-            raise AppwriteException('Missing required parameter: "user_id"')
+        if token_id is None:
+            raise AppwriteException('Missing required parameter: "token_id"')
         if secret is None:
             raise AppwriteException('Missing required parameter: "secret"')
         if password is None:
             raise AppwriteException('Missing required parameter: "password"')
-        api_params['userId'] = self._normalize_value(user_id)
+        api_params['tokenId'] = self._normalize_value(token_id)
         api_params['secret'] = self._normalize_value(secret)
         api_params['password'] = self._normalize_value(password)
 
@@ -2144,7 +2144,7 @@ class Account(Service):
         secret: str,
     ) -> Session:
         """
-        Use this endpoint to create a session from token. Provide the **userId** and **secret** parameters from the successful response of authentication flows initiated by token creation. For example, magic URL and phone login.
+        Use this endpoint to create a session from token. Provide the **tokenId** and **secret** parameters from authentication flows initiated by token creation: the token's `$id` from email and phone token creation, or the `tokenId` and `secret` query parameters a magic URL or OAuth2 token redirect adds. A secret only works with its own token. **tokenId** replaces the earlier **userId** parameter, which the API still accepts in its place.
 
         .. deprecated::1.6.0
             This API has been deprecated since 1.6.0. Please use `account.create_session` instead.
@@ -2194,7 +2194,7 @@ class Account(Service):
         secret: str,
     ) -> Session:
         """
-        Use this endpoint to create a session from token. Provide the **userId** and **secret** parameters from the successful response of authentication flows initiated by token creation. For example, magic URL and phone login.
+        Use this endpoint to create a session from token. Provide the **tokenId** and **secret** parameters from authentication flows initiated by token creation: the token's `$id` from email and phone token creation, or the `tokenId` and `secret` query parameters a magic URL or OAuth2 token redirect adds. A secret only works with its own token. **tokenId** replaces the earlier **userId** parameter, which the API still accepts in its place.
 
         .. deprecated::1.6.0
             This API has been deprecated since 1.6.0. Please use `account.create_session` instead.
@@ -2239,16 +2239,16 @@ class Account(Service):
 
     def create_session(
         self,
-        user_id: str,
+        token_id: str,
         secret: str,
     ) -> Session:
         """
-        Use this endpoint to create a session from token. Provide the **userId** and **secret** parameters from the successful response of authentication flows initiated by token creation. For example, magic URL and phone login.
+        Use this endpoint to create a session from token. Provide the **tokenId** and **secret** parameters from authentication flows initiated by token creation: the token's `$id` from email and phone token creation, or the `tokenId` and `secret` query parameters a magic URL or OAuth2 token redirect adds. A secret only works with its own token. **tokenId** replaces the earlier **userId** parameter, which the API still accepts in its place.
 
         Parameters
         ----------
-        user_id : str
-            User ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+        token_id : str
+            Token ID: the `$id` of the token a token creation method returned, or the `tokenId` query parameter of a magic URL or OAuth2 token redirect.
         secret : str
             Secret of a token generated by login methods. For example, the `createMagicURLToken` or `createPhoneToken` methods.
         Returns
@@ -2264,11 +2264,11 @@ class Account(Service):
 
         api_path = '/account/sessions/token'
         api_params = {}
-        if user_id is None:
-            raise AppwriteException('Missing required parameter: "user_id"')
+        if token_id is None:
+            raise AppwriteException('Missing required parameter: "token_id"')
         if secret is None:
             raise AppwriteException('Missing required parameter: "secret"')
-        api_params['userId'] = self._normalize_value(user_id)
+        api_params['tokenId'] = self._normalize_value(token_id)
         api_params['secret'] = self._normalize_value(secret)
 
         response = self.client.call(
@@ -2452,14 +2452,14 @@ class Account(Service):
         phrase: Optional[bool] = None,
     ) -> Token:
         """
-        Sends the user an email with a secret key for creating a session. If the email address has never been used, a **new account is created** using the provided `userId`. Otherwise, if the email address is already attached to an account, the **user ID is ignored**. Then, the user will receive an email with the one-time password. Use the returned user ID and secret and submit a request to the [POST /v1/account/sessions/token](https://appwrite.io/docs/references/cloud/client-web/account#createSession) endpoint to complete the login process. The secret sent to the user's email is valid for 15 minutes.
+        Sends the user an email with a secret key for creating a session. If the email address has never been used, a **new account is created** using the provided `userId`, or a random ID when it is omitted. Otherwise, the existing account keeps its own ID, and the response doesn't reveal whether the address has an account. Then, the user will receive an email with the one-time password. Pass the returned token's `$id` as **tokenId**, with the secret, in a request to the [POST /v1/account/sessions/token](https://appwrite.io/docs/references/cloud/client-web/account#createSession) endpoint to complete the login process. The secret sent to the user's email is valid for 15 minutes.
 
         A user is limited to 10 active sessions at a time by default. [Learn more about session limits](https://appwrite.io/docs/authentication-security#limits).
 
         Parameters
         ----------
         user_id : str
-            User ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars. If the email address has never been used, a new account is created using the provided userId. Otherwise, if the email address is already attached to an account, the user ID is ignored.
+            ID for a new account. Optional: if the email address has never been used, a new account is created with this ID, or a random one when omitted. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars. If the address already has an account, it keeps its own ID. Either way, pass the returned token's `$id` as tokenId to createSession.
         email : str
             User email.
         phrase : Optional[bool]
@@ -2507,14 +2507,14 @@ class Account(Service):
         phrase: Optional[bool] = None,
     ) -> Token:
         """
-        Sends the user an email with a secret key for creating a session. If the provided user ID has not been registered, a new user will be created. When the user clicks the link in the email, the user is redirected back to the URL you provided with the secret key and userId values attached to the URL query string. Use the query string parameters to submit a request to the [POST /v1/account/sessions/token](https://appwrite.io/docs/references/cloud/client-web/account#createSession) endpoint to complete the login process. The link sent to the user's email address is valid for 1 hour.
+        Sends the user an email with a secret key for creating a session. If the email address has never been used, a new user is created with the provided `userId`, or a random ID when it is omitted. Otherwise, the existing account keeps its own ID, and the response doesn't reveal whether the address has an account. When the user clicks the link in the email, the user is redirected back to the URL you provided with the `tokenId` and `secret` values attached to the URL query string. Pass them as **tokenId** and **secret** to submit a request to the [POST /v1/account/sessions/token](https://appwrite.io/docs/references/cloud/client-web/account#createSession) endpoint to complete the login process. The link sent to the user's email address is valid for 1 hour.
 
         A user is limited to 10 active sessions at a time by default. [Learn more about session limits](https://appwrite.io/docs/authentication-security#limits).
 
         Parameters
         ----------
         user_id : str
-            Unique Id. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars. If the email address has never been used, a new account is created using the provided userId. Otherwise, if the email address is already attached to an account, the user ID is ignored.
+            ID for a new account. Optional: if the email address has never been used, a new account is created with this ID, or a random one when omitted. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars. If the address already has an account, it keeps its own ID. The link sent to the user carries tokenId and secret for createSession.
         email : str
             User email.
         url : Optional[str]
@@ -2710,14 +2710,14 @@ class Account(Service):
         phone: str,
     ) -> Token:
         """
-        Sends the user an SMS with a secret key for creating a session. If the provided user ID has not be registered, a new user will be created. Use the returned user ID and secret and submit a request to the [POST /v1/account/sessions/token](https://appwrite.io/docs/references/cloud/client-web/account#createSession) endpoint to complete the login process. The secret sent to the user's phone is valid for 15 minutes.
+        Sends the user an SMS with a secret key for creating a session. If the phone number has never been used, a new user is created with the provided `userId`, or a random ID when it is omitted. Otherwise, the existing account keeps its own ID, and the response doesn't reveal whether the number has an account. Pass the returned token's `$id` as **tokenId**, with the secret, in a request to the [POST /v1/account/sessions/token](https://appwrite.io/docs/references/cloud/client-web/account#createSession) endpoint to complete the login process. The secret sent to the user's phone is valid for 15 minutes.
 
         A user is limited to 10 active sessions at a time by default. [Learn more about session limits](https://appwrite.io/docs/authentication-security#limits).
 
         Parameters
         ----------
         user_id : str
-            Unique Id. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars. If the phone number has never been used, a new account is created using the provided userId. Otherwise, if the phone number is already attached to an account, the user ID is ignored.
+            ID for a new account. Optional: if the phone number has never been used, a new account is created with this ID, or a random one when omitted. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars. If the number already has an account, it keeps its own ID. Either way, pass the returned token's `$id` as tokenId to createSession.
         phone : str
             Phone number. Format this number with a leading '+' and a country code, e.g., +16175551212.
         Returns
