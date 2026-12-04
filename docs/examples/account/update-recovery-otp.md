@@ -11,7 +11,7 @@ client.set_session('') # The user session to authenticate with
 account = Account(client)
 
 result: Token = account.update_recovery_otp(
-    user_id = '<USER_ID>',
+    token_id = '<TOKEN_ID>',
     secret = '<SECRET>',
     password = 'password'
 )

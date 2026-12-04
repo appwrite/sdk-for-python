@@ -11,7 +11,7 @@ client.set_session('') # The user session to authenticate with
 account = Account(client)
 
 result: Session = account.create_session(
-    user_id = '<USER_ID>',
+    token_id = '<TOKEN_ID>',
     secret = '<SECRET>'
 )
 
