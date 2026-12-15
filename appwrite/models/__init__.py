@@ -270,6 +270,7 @@ from .video_profile import VideoProfile
 from .video_rendition import VideoRendition
 from .video_caption import VideoCaption
 from .activity_event import ActivityEvent
+from .runtime_log import RuntimeLog
 from .additional_resource import AdditionalResource
 from .analytics_annotation import AnalyticsAnnotation
 from .analytics_metric import AnalyticsMetric
@@ -350,6 +351,7 @@ from .oauth2_organization_list import Oauth2OrganizationList
 from .oauth2_consent_list import Oauth2ConsentList
 from .oauth2_consent_token_list import Oauth2ConsentTokenList
 from .activity_event_list import ActivityEventList
+from .runtime_log_list import RuntimeLogList
 from .analytics_property_list import AnalyticsPropertyList
 from .analytics_annotation_list import AnalyticsAnnotationList
 from .backup_archive_list import BackupArchiveList
@@ -639,6 +641,7 @@ __all__ = [
     'VideoRendition',
     'VideoCaption',
     'ActivityEvent',
+    'RuntimeLog',
     'AdditionalResource',
     'AnalyticsAnnotation',
     'AnalyticsMetric',
@@ -719,6 +722,7 @@ __all__ = [
     'Oauth2ConsentList',
     'Oauth2ConsentTokenList',
     'ActivityEventList',
+    'RuntimeLogList',
     'AnalyticsPropertyList',
     'AnalyticsAnnotationList',
     'BackupArchiveList',
