@@ -4,12 +4,9 @@ from ..enums.authenticator_type import AuthenticatorType
 from ..enums.authentication_factor import AuthenticationFactor
 from ..enums.id_token_provider import IdTokenProvider
 from ..enums.o_auth_provider import OAuthProvider
-from ..enums.qr_token_status import QRTokenStatus
 from ..enums.analytics_property_type import AnalyticsPropertyType
-from ..enums.analytics_goal_type import AnalyticsGoalType
 from ..enums.analytics_interval import AnalyticsInterval
 from ..enums.analytics_dimension import AnalyticsDimension
-from ..enums.usage_range import UsageRange
 from ..enums.browser import Browser
 from ..enums.credit_card import CreditCard
 from ..enums.flag import Flag
@@ -112,10 +109,7 @@ from ..enums.video_timeline_status import VideoTimelineStatus
 from ..enums.video_rendition_status import VideoRenditionStatus
 from ..enums.video_caption_status import VideoCaptionStatus
 from ..enums.billing_plan_group import BillingPlanGroup
-from ..enums.sso_domain_status import SsoDomainStatus
-from ..enums.sso_provider_type import SsoProviderType
 from ..enums.domain_transfer_status_enum import DomainTransferStatusEnum
-from ..enums.ai_region import AIRegion
 from ..enums.waf_rule_action import WafRuleAction
 
 
@@ -136,22 +130,13 @@ class ValueClassEncoder(json.JSONEncoder):
         if isinstance(o, OAuthProvider):
             return o.value
 
-        if isinstance(o, QRTokenStatus):
-            return o.value
-
         if isinstance(o, AnalyticsPropertyType):
-            return o.value
-
-        if isinstance(o, AnalyticsGoalType):
             return o.value
 
         if isinstance(o, AnalyticsInterval):
             return o.value
 
         if isinstance(o, AnalyticsDimension):
-            return o.value
-
-        if isinstance(o, UsageRange):
             return o.value
 
         if isinstance(o, Browser):
@@ -460,16 +445,7 @@ class ValueClassEncoder(json.JSONEncoder):
         if isinstance(o, BillingPlanGroup):
             return o.value
 
-        if isinstance(o, SsoDomainStatus):
-            return o.value
-
-        if isinstance(o, SsoProviderType):
-            return o.value
-
         if isinstance(o, DomainTransferStatusEnum):
-            return o.value
-
-        if isinstance(o, AIRegion):
             return o.value
 
         if isinstance(o, WafRuleAction):

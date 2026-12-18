@@ -16,7 +16,7 @@ result: Provider = messaging.update_twilio_provider(
     enabled = False, # optional
     account_sid = '<ACCOUNT_SID>', # optional
     auth_token = '<AUTH_TOKEN>', # optional
-    xfrom = '<FROM>' # optional
+    from = '<FROM>' # optional
 )
 
 print(result.model_dump())

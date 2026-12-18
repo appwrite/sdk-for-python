@@ -13,7 +13,7 @@ class Language(AppwriteModel):
     name : str
         Language name.
     code : str
-        Language two-character ISO 639-1 code, or three-character ISO 639-2 code for languages without one, such as `sgn` for sign languages.
+        Language two-character ISO 639-1 codes.
     nativename : str
         Language native name.
     """

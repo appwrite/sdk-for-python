@@ -23,7 +23,6 @@ from .membership_list import MembershipList
 from .site_list import SiteList
 from .function_list import FunctionList
 from .framework_list import FrameworkList
-from .function_framework_list import FunctionFrameworkList
 from .runtime_list import RuntimeList
 from .deployment_list import DeploymentList
 from .execution_list import ExecutionList
@@ -133,7 +132,6 @@ from .function import Function
 from .runtime import Runtime
 from .framework import Framework
 from .framework_adapter import FrameworkAdapter
-from .function_framework import FunctionFramework
 from .deployment import Deployment
 from .execution import Execution
 from .project import Project
@@ -179,8 +177,6 @@ from .o_auth2_patreon import OAuth2Patreon
 from .o_auth2_strava import OAuth2Strava
 from .o_auth2_vk import OAuth2VK
 from .o_auth2_netlify import OAuth2Netlify
-from .o_auth2_clerk import OAuth2Clerk
-from .o_auth2_supabase import OAuth2Supabase
 from .o_auth2_railway import OAuth2Railway
 from .o_auth2_reddit import OAuth2Reddit
 from .o_auth2_vercel import OAuth2Vercel
@@ -209,7 +205,6 @@ from .o_auth2_vipps import OAuth2Vipps
 from .o_auth2_apple import OAuth2Apple
 from .o_auth2_microsoft import OAuth2Microsoft
 from .o_auth2_resend import OAuth2Resend
-from .o_auth2_bird import OAuth2Bird
 from .o_auth2_tik_tok import OAuth2TikTok
 from .o_auth2_kakao import OAuth2Kakao
 from .o_auth2_naver import OAuth2Naver
@@ -246,18 +241,13 @@ from .continent import Continent
 from .language import Language
 from .currency import Currency
 from .phone import Phone
-from .metric import Metric
 from .headers import Headers
 from .specification import Specification
 from .proxy_rule import ProxyRule
-from .proxy_rule_record import ProxyRuleRecord
-from .proxy_rule_record_region import ProxyRuleRecordRegion
 from .email_template import EmailTemplate
 from .mfa_challenge import MfaChallenge
 from .mfa_challenge_secret import MfaChallengeSecret
 from .token_secret import TokenSecret
-from .qr_token import QrToken
-from .qr_token_approval import QrTokenApproval
 from .passkey import Passkey
 from .passkey_challenge import PasskeyChallenge
 from .passkey_list import PasskeyList
@@ -283,7 +273,6 @@ from .activity_event import ActivityEvent
 from .runtime_log import RuntimeLog
 from .additional_resource import AdditionalResource
 from .analytics_annotation import AnalyticsAnnotation
-from .analytics_goal import AnalyticsGoal
 from .analytics_metric import AnalyticsMetric
 from .analytics_metric_list import AnalyticsMetricList
 from .analytics_property import AnalyticsProperty
@@ -291,7 +280,6 @@ from .backup_archive import BackupArchive
 from .dedicated_database_backup import DedicatedDatabaseBackup
 from .dedicated_database_backup_list import DedicatedDatabaseBackupList
 from .dedicated_database_backup_storage import DedicatedDatabaseBackupStorage
-from .billing_address import BillingAddress
 from .billing_limits import BillingLimits
 from .billing_plan import BillingPlan
 from .billing_plan_addon import BillingPlanAddon
@@ -309,13 +297,8 @@ from .dedicated_database_execution_column import DedicatedDatabaseExecutionColum
 from .dedicated_database_restoration import DedicatedDatabaseRestoration
 from .database_status import DatabaseStatus
 from .dns_record import DnsRecord
-from .sso_domain import SsoDomain
-from .sso_domain_list import SsoDomainList
-from .sso_provider import SsoProvider
-from .sso_provider_list import SsoProviderList
 from .domain import Domain
 from .domain_price import DomainPrice
-from .domain_privacy import DomainPrivacy
 from .domain_transfer_status import DomainTransferStatus
 from .dedicated_database_extensions import DedicatedDatabaseExtensions
 from .dedicated_database_member import DedicatedDatabaseMember
@@ -324,21 +307,13 @@ from .dedicated_database_operation_list import DedicatedDatabaseOperationList
 from .dedicated_database_replicas import DedicatedDatabaseReplicas
 from .proxy_invalidation import ProxyInvalidation
 from .organization import Organization
-from .payment_method import PaymentMethod
 from .dedicated_database_pitr_windows import DedicatedDatabasePITRWindows
 from .backup_policy import BackupPolicy
-from .policy_ai_data import PolicyAiData
 from .dedicated_database_pooler import DedicatedDatabasePooler
 from .postgres_extension import PostgresExtension
 from .program import Program
 from .environment import Environment
 from .environment_list import EnvironmentList
-from .sandbox import Sandbox
-from .sandbox_execution import SandboxExecution
-from .sandbox_file import SandboxFile
-from .sandbox_process import SandboxProcess
-from .sandbox_process_output import SandboxProcessOutput
-from .sandbox_port import SandboxPort
 from .backup_restoration import BackupRestoration
 from .dedicated_database_restoration_list import DedicatedDatabaseRestorationList
 from .dedicated_database_specification import DedicatedDatabaseSpecification
@@ -346,7 +321,6 @@ from .dedicated_database_specification_list import DedicatedDatabaseSpecificatio
 from .database_status_connections import DatabaseStatusConnections
 from .database_status_replica import DatabaseStatusReplica
 from .database_status_volume import DatabaseStatusVolume
-from .usage_app import UsageApp
 from .usage_billing_plan import UsageBillingPlan
 from .app import App
 from .app_secret import AppSecret
@@ -380,14 +354,9 @@ from .activity_event_list import ActivityEventList
 from .runtime_log_list import RuntimeLogList
 from .analytics_property_list import AnalyticsPropertyList
 from .analytics_annotation_list import AnalyticsAnnotationList
-from .analytics_goal_list import AnalyticsGoalList
 from .backup_archive_list import BackupArchiveList
 from .backup_policy_list import BackupPolicyList
 from .backup_restoration_list import BackupRestorationList
-from .sandbox_list import SandboxList
-from .sandbox_file_list import SandboxFileList
-from .sandbox_process_list import SandboxProcessList
-from .sandbox_port_list import SandboxPortList
 from .database_migration_list import DatabaseMigrationList
 from .dedicated_database_list import DedicatedDatabaseList
 from .dns_records_list import DnsRecordsList
@@ -425,7 +394,6 @@ __all__ = [
     'SiteList',
     'FunctionList',
     'FrameworkList',
-    'FunctionFrameworkList',
     'RuntimeList',
     'DeploymentList',
     'ExecutionList',
@@ -535,7 +503,6 @@ __all__ = [
     'Runtime',
     'Framework',
     'FrameworkAdapter',
-    'FunctionFramework',
     'Deployment',
     'Execution',
     'Project',
@@ -581,8 +548,6 @@ __all__ = [
     'OAuth2Strava',
     'OAuth2VK',
     'OAuth2Netlify',
-    'OAuth2Clerk',
-    'OAuth2Supabase',
     'OAuth2Railway',
     'OAuth2Reddit',
     'OAuth2Vercel',
@@ -611,7 +576,6 @@ __all__ = [
     'OAuth2Apple',
     'OAuth2Microsoft',
     'OAuth2Resend',
-    'OAuth2Bird',
     'OAuth2TikTok',
     'OAuth2Kakao',
     'OAuth2Naver',
@@ -648,18 +612,13 @@ __all__ = [
     'Language',
     'Currency',
     'Phone',
-    'Metric',
     'Headers',
     'Specification',
     'ProxyRule',
-    'ProxyRuleRecord',
-    'ProxyRuleRecordRegion',
     'EmailTemplate',
     'MfaChallenge',
     'MfaChallengeSecret',
     'TokenSecret',
-    'QrToken',
-    'QrTokenApproval',
     'Passkey',
     'PasskeyChallenge',
     'PasskeyList',
@@ -685,7 +644,6 @@ __all__ = [
     'RuntimeLog',
     'AdditionalResource',
     'AnalyticsAnnotation',
-    'AnalyticsGoal',
     'AnalyticsMetric',
     'AnalyticsMetricList',
     'AnalyticsProperty',
@@ -693,7 +651,6 @@ __all__ = [
     'DedicatedDatabaseBackup',
     'DedicatedDatabaseBackupList',
     'DedicatedDatabaseBackupStorage',
-    'BillingAddress',
     'BillingLimits',
     'BillingPlan',
     'BillingPlanAddon',
@@ -711,13 +668,8 @@ __all__ = [
     'DedicatedDatabaseRestoration',
     'DatabaseStatus',
     'DnsRecord',
-    'SsoDomain',
-    'SsoDomainList',
-    'SsoProvider',
-    'SsoProviderList',
     'Domain',
     'DomainPrice',
-    'DomainPrivacy',
     'DomainTransferStatus',
     'DedicatedDatabaseExtensions',
     'DedicatedDatabaseMember',
@@ -726,21 +678,13 @@ __all__ = [
     'DedicatedDatabaseReplicas',
     'ProxyInvalidation',
     'Organization',
-    'PaymentMethod',
     'DedicatedDatabasePITRWindows',
     'BackupPolicy',
-    'PolicyAiData',
     'DedicatedDatabasePooler',
     'PostgresExtension',
     'Program',
     'Environment',
     'EnvironmentList',
-    'Sandbox',
-    'SandboxExecution',
-    'SandboxFile',
-    'SandboxProcess',
-    'SandboxProcessOutput',
-    'SandboxPort',
     'BackupRestoration',
     'DedicatedDatabaseRestorationList',
     'DedicatedDatabaseSpecification',
@@ -748,7 +692,6 @@ __all__ = [
     'DatabaseStatusConnections',
     'DatabaseStatusReplica',
     'DatabaseStatusVolume',
-    'UsageApp',
     'UsageBillingPlan',
     'App',
     'AppSecret',
@@ -782,14 +725,9 @@ __all__ = [
     'RuntimeLogList',
     'AnalyticsPropertyList',
     'AnalyticsAnnotationList',
-    'AnalyticsGoalList',
     'BackupArchiveList',
     'BackupPolicyList',
     'BackupRestorationList',
-    'SandboxList',
-    'SandboxFileList',
-    'SandboxProcessList',
-    'SandboxPortList',
     'DatabaseMigrationList',
     'DedicatedDatabaseList',
     'DnsRecordsList',

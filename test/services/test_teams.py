@@ -59,7 +59,6 @@ class TeamsServiceTest(unittest.TestCase):
             "name": "VIP",
             "total": 7.0,
             "prefs": {},
-            "ssoRequired": True,
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -99,7 +98,6 @@ class TeamsServiceTest(unittest.TestCase):
             "name": "VIP",
             "total": 7.0,
             "prefs": {},
-            "ssoRequired": True,
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -130,7 +128,6 @@ class TeamsServiceTest(unittest.TestCase):
             "name": "VIP",
             "total": 7.0,
             "prefs": {},
-            "ssoRequired": True,
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -604,6 +601,106 @@ class TeamsServiceTest(unittest.TestCase):
         self.assertEqual(response.to_dict(), data)
 
     @requests_mock.Mocker()
+    def test_get_photo(self, m):
+        data = bytearray()
+        headers = {'Content-Type': 'application/octet-stream'}
+        m.request(
+            'GET',
+            requests_mock.ANY,
+            body=data,
+            headers=headers,
+        )
+        response = self.teams.get_photo(
+            '<TEAM_ID>',
+            width=1,
+            height=1,
+            quality=1,
+            output='png',
+        )
+        request = m.last_request
+        url = urlsplit(request.url)
+        self.assertEqual(
+            unquote(url.path),
+            '/v1/teams/<TEAM_ID>/photo',
+        )
+        sent = parse_qs(url.query, keep_blank_values=True)
+        self.assertEqual(
+            sent,
+            {
+                'width': ['1'],
+                'height': ['1'],
+                'quality': ['1'],
+                'output': ['png'],
+            },
+        )
+        self.assertEqual(response, data)
+
+    @requests_mock.Mocker()
+    def test_update_photo(self, m):
+        data = {
+            "$id": "5e5ea5c16897e",
+            "$createdAt": "2020-10-15T06:38:00.000+00:00",
+            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
+            "name": "VIP",
+            "total": 7.0,
+            "prefs": {},
+        }
+        headers = {'Content-Type': 'application/json'}
+        m.request(
+            'PUT',
+            requests_mock.ANY,
+            text=json.dumps(data),
+            headers=headers,
+        )
+        response = self.teams.update_photo(
+            '<TEAM_ID>',
+            InputFile.from_bytes(bytearray(), "example.file"),
+        )
+        request = m.last_request
+        url = urlsplit(request.url)
+        self.assertEqual(
+            unquote(url.path),
+            '/v1/teams/<TEAM_ID>/photo',
+        )
+        sent = dict(
+            re.findall(
+                r'form-data; name="([^"\[]+)[^\r\n]*\r\n(?:[^\r\n]+\r\n)*\r\n(.*?)\r\n--',
+                request.body.decode('latin-1'),
+                re.S,
+            )
+        )
+        self.assertEqual(
+            sent,
+            {
+                'file': '',
+            },
+        )
+        self.assertEqual(response.to_dict(), data)
+
+    @requests_mock.Mocker()
+    def test_delete_photo(self, m):
+        data = ''
+        headers = {'Content-Type': 'application/json'}
+        m.request(
+            'DELETE',
+            requests_mock.ANY,
+            text=json.dumps(data),
+            headers=headers,
+        )
+        response = self.teams.delete_photo(
+            '<TEAM_ID>',
+        )
+        request = m.last_request
+        url = urlsplit(request.url)
+        self.assertEqual(
+            unquote(url.path),
+            '/v1/teams/<TEAM_ID>/photo',
+        )
+        sent = json.loads(request.body or '{}')
+        self.assertEqual(sent, {})
+        self.assertEqual(response, data)
+
+    @requests_mock.Mocker()
     def test_get_prefs(self, m):
         data = {}
         headers = {'Content-Type': 'application/json'}
@@ -651,421 +748,6 @@ class TeamsServiceTest(unittest.TestCase):
             sent,
             {
                 'prefs': {},
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_list_sso_domains(self, m):
-        data = {
-            "total": 5.0,
-            "domains": [],
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.list_sso_domains(
-            '<TEAM_ID>',
-            queries=[],
-            total=False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/domains',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(
-            sent,
-            {
-                'total': ['false'],
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_create_sso_domain(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "teamId": "5e5ea5c16897e",
-            "domain": "example.com",
-            "status": "verified",
-            "recordName": "_5e5ea5c15117e.example.com",
-            "recordValue": "team:5e5ea5c16897e",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'POST',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.create_sso_domain(
-            '<TEAM_ID>',
-            'example.com',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/domains',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'domain': 'example.com',
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_get_sso_domain(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "teamId": "5e5ea5c16897e",
-            "domain": "example.com",
-            "status": "verified",
-            "recordName": "_5e5ea5c15117e.example.com",
-            "recordValue": "team:5e5ea5c16897e",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.get_sso_domain(
-            '<TEAM_ID>',
-            '<DOMAIN_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/domains/<DOMAIN_ID>',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(sent, {})
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_delete_sso_domain(self, m):
-        data = ''
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'DELETE',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.delete_sso_domain(
-            '<TEAM_ID>',
-            '<DOMAIN_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/domains/<DOMAIN_ID>',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(sent, {})
-        self.assertEqual(response, data)
-
-    @requests_mock.Mocker()
-    def test_update_sso_domain_status(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "teamId": "5e5ea5c16897e",
-            "domain": "example.com",
-            "status": "verified",
-            "recordName": "_5e5ea5c15117e.example.com",
-            "recordValue": "team:5e5ea5c16897e",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'PATCH',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.update_sso_domain_status(
-            '<TEAM_ID>',
-            '<DOMAIN_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/domains/<DOMAIN_ID>/status',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(sent, {})
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_list_sso_providers(self, m):
-        data = {
-            "total": 5.0,
-            "providers": [],
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.list_sso_providers(
-            '<TEAM_ID>',
-            queries=[],
-            total=False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/providers',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(
-            sent,
-            {
-                'total': ['false'],
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_create_oidc_sso_provider(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "teamId": "5e5ea5c16897e",
-            "type": "oidc",
-            "name": "Okta",
-            "roles": [],
-            "enabled": True,
-            "oidcClientId": "0oa8k2f9xQe1Vb3Zd5d7",
-            "oidcClientSecretSet": True,
-            "oidcWellKnownURL": "https://example.okta.com/.well-known/openid-configuration",
-            "oidcAuthorizationURL": "",
-            "oidcTokenURL": "",
-            "oidcUserInfoURL": "",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'POST',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.create_oidc_sso_provider(
-            '<TEAM_ID>',
-            '<NAME>',
-            [],
-            '<CLIENT_ID>',
-            '<CLIENT_SECRET>',
-            well_known_url='wellKnownURL',
-            authorization_url='authorizationURL',
-            token_url='tokenURL',
-            user_info_url='userInfoURL',
-            enabled=False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/providers/oidc',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'name': '<NAME>',
-                'roles': [],
-                'clientId': '<CLIENT_ID>',
-                'clientSecret': '<CLIENT_SECRET>',
-                'wellKnownURL': 'wellKnownURL',
-                'authorizationURL': 'authorizationURL',
-                'tokenURL': 'tokenURL',
-                'userInfoURL': 'userInfoURL',
-                'enabled': False,
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_update_oidc_sso_provider(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "teamId": "5e5ea5c16897e",
-            "type": "oidc",
-            "name": "Okta",
-            "roles": [],
-            "enabled": True,
-            "oidcClientId": "0oa8k2f9xQe1Vb3Zd5d7",
-            "oidcClientSecretSet": True,
-            "oidcWellKnownURL": "https://example.okta.com/.well-known/openid-configuration",
-            "oidcAuthorizationURL": "",
-            "oidcTokenURL": "",
-            "oidcUserInfoURL": "",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'PUT',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.update_oidc_sso_provider(
-            '<TEAM_ID>',
-            '<PROVIDER_ID>',
-            '<NAME>',
-            [],
-            '<CLIENT_ID>',
-            client_secret='<CLIENT_SECRET>',
-            well_known_url='wellKnownURL',
-            authorization_url='authorizationURL',
-            token_url='tokenURL',
-            user_info_url='userInfoURL',
-            enabled=False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/providers/oidc/<PROVIDER_ID>',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'name': '<NAME>',
-                'roles': [],
-                'clientId': '<CLIENT_ID>',
-                'clientSecret': '<CLIENT_SECRET>',
-                'wellKnownURL': 'wellKnownURL',
-                'authorizationURL': 'authorizationURL',
-                'tokenURL': 'tokenURL',
-                'userInfoURL': 'userInfoURL',
-                'enabled': False,
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_get_sso_provider(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "teamId": "5e5ea5c16897e",
-            "type": "oidc",
-            "name": "Okta",
-            "roles": [],
-            "enabled": True,
-            "oidcClientId": "0oa8k2f9xQe1Vb3Zd5d7",
-            "oidcClientSecretSet": True,
-            "oidcWellKnownURL": "https://example.okta.com/.well-known/openid-configuration",
-            "oidcAuthorizationURL": "",
-            "oidcTokenURL": "",
-            "oidcUserInfoURL": "",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.get_sso_provider(
-            '<TEAM_ID>',
-            '<PROVIDER_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/providers/<PROVIDER_ID>',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(sent, {})
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_delete_sso_provider(self, m):
-        data = ''
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'DELETE',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.delete_sso_provider(
-            '<TEAM_ID>',
-            '<PROVIDER_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/providers/<PROVIDER_ID>',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(sent, {})
-        self.assertEqual(response, data)
-
-    @requests_mock.Mocker()
-    def test_update_sso_required(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "name": "VIP",
-            "total": 7.0,
-            "prefs": {},
-            "ssoRequired": True,
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'PATCH',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.teams.update_sso_required(
-            '<TEAM_ID>',
-            False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/teams/<TEAM_ID>/sso/required',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'required': False,
             },
         )
         self.assertEqual(response.to_dict(), data)

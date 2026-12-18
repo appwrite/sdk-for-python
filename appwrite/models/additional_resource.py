@@ -20,8 +20,6 @@ class AdditionalResource(AppwriteModel):
         Price
     value : float
         Resource value
-    multiplier : Optional[float]
-        Number of base units in one billed unit, such as bytes in a GB. Set only for resources measured in a smaller unit than they are billed in.
     invoicedesc : str
         Description on invoice
     """
@@ -31,7 +29,6 @@ class AdditionalResource(AppwriteModel):
     currency: str = Field(..., alias='currency')
     price: float = Field(..., alias='price')
     value: float = Field(..., alias='value')
-    multiplier: Optional[float] = Field(default=None, alias='multiplier')
     invoicedesc: str = Field(..., alias='invoiceDesc')
 
     @model_validator(mode='before')

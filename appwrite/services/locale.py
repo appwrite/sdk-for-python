@@ -53,7 +53,6 @@ class Locale(Service):
     def list_codes(
         self,
         total: Optional[bool] = None,
-        queries: Optional[List[str]] = None,
     ) -> LocaleCodeList:
         """
         List of all locale codes in [ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes).
@@ -62,8 +61,6 @@ class Locale(Service):
         ----------
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
-        queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: code, name
         Returns
         -------
         LocaleCodeList
@@ -79,8 +76,6 @@ class Locale(Service):
         api_params = {}
         if total is not None:
             api_params['total'] = self._normalize_value(total)
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
 
         response = self.client.call(
             'get',
@@ -97,7 +92,6 @@ class Locale(Service):
     def list_continents(
         self,
         total: Optional[bool] = None,
-        queries: Optional[List[str]] = None,
     ) -> ContinentList:
         """
         List of all continents. You can use the locale header to get the data in a supported language.
@@ -106,8 +100,6 @@ class Locale(Service):
         ----------
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
-        queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, code
         Returns
         -------
         ContinentList
@@ -123,8 +115,6 @@ class Locale(Service):
         api_params = {}
         if total is not None:
             api_params['total'] = self._normalize_value(total)
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
 
         response = self.client.call(
             'get',
@@ -141,7 +131,6 @@ class Locale(Service):
     def list_countries(
         self,
         total: Optional[bool] = None,
-        queries: Optional[List[str]] = None,
     ) -> CountryList:
         """
         List of all countries. You can use the locale header to get the data in a supported language.
@@ -150,8 +139,6 @@ class Locale(Service):
         ----------
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
-        queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, code
         Returns
         -------
         CountryList
@@ -167,8 +154,6 @@ class Locale(Service):
         api_params = {}
         if total is not None:
             api_params['total'] = self._normalize_value(total)
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
 
         response = self.client.call(
             'get',
@@ -185,7 +170,6 @@ class Locale(Service):
     def list_countries_eu(
         self,
         total: Optional[bool] = None,
-        queries: Optional[List[str]] = None,
     ) -> CountryList:
         """
         List of all countries that are currently members of the EU. You can use the locale header to get the data in a supported language.
@@ -194,8 +178,6 @@ class Locale(Service):
         ----------
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
-        queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, code
         Returns
         -------
         CountryList
@@ -211,8 +193,6 @@ class Locale(Service):
         api_params = {}
         if total is not None:
             api_params['total'] = self._normalize_value(total)
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
 
         response = self.client.call(
             'get',
@@ -229,7 +209,6 @@ class Locale(Service):
     def list_countries_phones(
         self,
         total: Optional[bool] = None,
-        queries: Optional[List[str]] = None,
     ) -> PhoneList:
         """
         List of all countries phone codes. You can use the locale header to get the data in a supported language.
@@ -238,8 +217,6 @@ class Locale(Service):
         ----------
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
-        queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: code, countryCode, countryName
         Returns
         -------
         PhoneList
@@ -255,8 +232,6 @@ class Locale(Service):
         api_params = {}
         if total is not None:
             api_params['total'] = self._normalize_value(total)
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
 
         response = self.client.call(
             'get',
@@ -273,7 +248,6 @@ class Locale(Service):
     def list_currencies(
         self,
         total: Optional[bool] = None,
-        queries: Optional[List[str]] = None,
     ) -> CurrencyList:
         """
         List of all currencies, including currency symbol, name, plural, and decimal digits for all major and minor currencies. You can use the locale header to get the data in a supported language.
@@ -282,8 +256,6 @@ class Locale(Service):
         ----------
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
-        queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: symbol, name, symbolNative, decimalDigits, rounding, code, namePlural
         Returns
         -------
         CurrencyList
@@ -299,8 +271,6 @@ class Locale(Service):
         api_params = {}
         if total is not None:
             api_params['total'] = self._normalize_value(total)
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
 
         response = self.client.call(
             'get',
@@ -317,7 +287,6 @@ class Locale(Service):
     def list_languages(
         self,
         total: Optional[bool] = None,
-        queries: Optional[List[str]] = None,
     ) -> LanguageList:
         """
         List of all languages classified by ISO 639-1 including 2-letter code, name in English, and name in the respective language.
@@ -326,8 +295,6 @@ class Locale(Service):
         ----------
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
-        queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, code, nativeName
         Returns
         -------
         LanguageList
@@ -343,8 +310,6 @@ class Locale(Service):
         api_params = {}
         if total is not None:
             api_params['total'] = self._normalize_value(total)
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
 
         response = self.client.call(
             'get',

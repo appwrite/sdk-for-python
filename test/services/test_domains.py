@@ -616,62 +616,6 @@ class DomainsServiceTest(unittest.TestCase):
         self.assertEqual(response.to_dict(), data)
 
     @requests_mock.Mocker()
-    def test_get_privacy(self, m):
-        data = {
-            "enabled": True,
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.domains.get_privacy(
-            '<DOMAIN_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/domains/<DOMAIN_ID>/privacy',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(sent, {})
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_update_privacy(self, m):
-        data = {
-            "enabled": True,
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'PATCH',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.domains.update_privacy(
-            '<DOMAIN_ID>',
-            False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/domains/<DOMAIN_ID>/privacy',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'enabled': False,
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
     def test_list_records(self, m):
         data = {
             "total": 5.0,
@@ -731,7 +675,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<DOMAIN_ID>',
             'name',
             'value',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -780,7 +724,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             'value',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -828,7 +772,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<DOMAIN_ID>',
             'name',
             'value',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -877,7 +821,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             'value',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -925,7 +869,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<DOMAIN_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -974,7 +918,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1022,7 +966,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<DOMAIN_ID>',
             'name',
             'value',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1071,7 +1015,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             'value',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1119,7 +1063,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<DOMAIN_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1168,7 +1112,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1216,7 +1160,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<DOMAIN_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1265,7 +1209,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1313,8 +1257,8 @@ class DomainsServiceTest(unittest.TestCase):
             '<DOMAIN_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
-            priority=1,
+            1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1364,8 +1308,8 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
-            priority=1,
+            1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1414,7 +1358,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<DOMAIN_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1463,7 +1407,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1511,10 +1455,10 @@ class DomainsServiceTest(unittest.TestCase):
             '<DOMAIN_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
-            priority=1,
-            weight=1,
-            port=1,
+            1,
+            1,
+            1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1566,10 +1510,10 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
-            priority=1,
-            weight=1,
-            port=1,
+            1,
+            1,
+            1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1619,8 +1563,8 @@ class DomainsServiceTest(unittest.TestCase):
         response = self.domains.create_record_txt(
             '<DOMAIN_ID>',
             'name',
+            1,
             value='<VALUE>',
-            ttl=1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1669,7 +1613,7 @@ class DomainsServiceTest(unittest.TestCase):
             '<RECORD_ID>',
             'name',
             '<VALUE>',
-            ttl=1,
+            1,
             comment='<COMMENT>',
         )
         request = m.last_request
@@ -1746,29 +1690,6 @@ class DomainsServiceTest(unittest.TestCase):
         self.assertEqual(
             unquote(url.path),
             '/v1/domains/<DOMAIN_ID>/records/<RECORD_ID>',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(sent, {})
-        self.assertEqual(response, data)
-
-    @requests_mock.Mocker()
-    def test_create_registrant_verification(self, m):
-        data = ''
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'POST',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.domains.create_registrant_verification(
-            '<DOMAIN_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/domains/<DOMAIN_ID>/registrant/verification',
         )
         sent = json.loads(request.body or '{}')
         self.assertEqual(sent, {})

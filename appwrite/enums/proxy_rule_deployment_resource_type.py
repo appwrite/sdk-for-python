@@ -5,4 +5,3 @@ class ProxyRuleDeploymentResourceType(Enum):
     FUNCTION = "function"
     SITE = "site"
     DEDICATEDDATABASE = "dedicatedDatabase"
-    SANDBOX = "sandbox"

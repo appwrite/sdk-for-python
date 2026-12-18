@@ -498,7 +498,7 @@ class DocumentsDB(Service):
         name : str
             Database name. Max length: 128 chars.
         enabled : Optional[bool]
-            Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled. By default, the current setting is kept.
+            Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled.
         description : Optional[str]
             Optional description for the database.
         specification : Optional[str]
@@ -1314,7 +1314,7 @@ class DocumentsDB(Service):
         collection_id : str
             Collection ID. You can create a new collection using the Database service [server integration](https://appwrite.io/docs/server/databases#databasesCreateCollection).
         queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed.
+            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long.
         transaction_id : Optional[str]
             Transaction ID to read uncommitted changes within the transaction.
         total : Optional[bool]

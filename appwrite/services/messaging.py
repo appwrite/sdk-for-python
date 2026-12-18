@@ -316,7 +316,6 @@ class Messaging(Service):
         critical: Optional[bool] = None,
         priority: Optional[MessagePriority] = None,
         channel_id: Optional[str] = None,
-        mutable_content: Optional[bool] = None,
     ) -> Message:
         """
         Create a new push notification.
@@ -363,8 +362,6 @@ class Messaging(Service):
             Set the notification priority. "normal" will consider device state and may not deliver notifications immediately. "high" will always attempt to immediately deliver the notification.
         channel_id : Optional[str]
             ID of the notification channel to deliver the notification on. The app must have already created a channel with this ID, otherwise the channel from the app manifest is used. Available only for Android Platform.
-        mutable_content : Optional[bool]
-            If set to true, iOS runs the app's notification service extension before showing the notification, so it can change the content. Pushes with an image always set it. Available only for iOS Platform.
         Returns
         -------
         Message
@@ -419,8 +416,6 @@ class Messaging(Service):
             api_params['priority'] = self._normalize_value(priority)
         if channel_id is not None:
             api_params['channelId'] = self._normalize_value(channel_id)
-        if mutable_content is not None:
-            api_params['mutableContent'] = self._normalize_value(mutable_content)
 
         response = self.client.call(
             'post',
@@ -457,7 +452,6 @@ class Messaging(Service):
         critical: Optional[bool] = None,
         priority: Optional[MessagePriority] = None,
         channel_id: Optional[str] = None,
-        mutable_content: Optional[bool] = None,
     ) -> Message:
         """
         Update a push notification by its unique ID. This endpoint only works on messages that are in draft status. Messages that are already processing, sent, or failed cannot be updated.
@@ -504,8 +498,6 @@ class Messaging(Service):
             Set the notification priority. "normal" will consider device battery state and may send notifications later. "high" will always attempt to immediately deliver the notification.
         channel_id : Optional[str]
             ID of the notification channel to deliver the notification on. The app must have already created a channel with this ID, otherwise the channel from the app manifest is used. Pass an empty string to clear it. Available only for Android platforms.
-        mutable_content : Optional[bool]
-            If set to true, iOS runs the app's notification service extension before showing the notification, so it can change the content. Pushes with an image always set it. Available only for iOS Platform.
         Returns
         -------
         Message
@@ -560,8 +552,6 @@ class Messaging(Service):
             api_params['priority'] = self._normalize_value(priority)
         if channel_id is not None:
             api_params['channelId'] = self._normalize_value(channel_id)
-        if mutable_content is not None:
-            api_params['mutableContent'] = self._normalize_value(mutable_content)
 
         response = self.client.call(
             'patch',
@@ -2678,129 +2668,6 @@ class Messaging(Service):
             api_params['enabled'] = self._normalize_value(enabled)
         if customer_id is not None:
             api_params['customerId'] = self._normalize_value(customer_id)
-        if api_key is not None:
-            api_params['apiKey'] = self._normalize_value(api_key)
-        if xfrom is not None:
-            api_params['from'] = self._normalize_value(xfrom)
-
-        response = self.client.call(
-            'patch',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=Provider)
-
-    def create_telnyx_provider(
-        self,
-        provider_id: str,
-        name: str,
-        xfrom: Optional[str] = None,
-        api_key: Optional[str] = None,
-        enabled: Optional[bool] = None,
-    ) -> Provider:
-        """
-        Create a new Telnyx provider.
-
-        Parameters
-        ----------
-        provider_id : str
-            Provider ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
-        name : str
-            Provider name.
-        xfrom : Optional[str]
-            Sender Phone number. Format this number with a leading '+' and a country code, e.g., +16175551212.
-        api_key : Optional[str]
-            Telnyx API key.
-        enabled : Optional[bool]
-            Set as enabled.
-        Returns
-        -------
-        Provider
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/messaging/providers/telnyx'
-        api_params = {}
-        if provider_id is None:
-            raise AppwriteException('Missing required parameter: "provider_id"')
-        if name is None:
-            raise AppwriteException('Missing required parameter: "name"')
-        api_params['providerId'] = self._normalize_value(provider_id)
-        api_params['name'] = self._normalize_value(name)
-        if xfrom is not None:
-            api_params['from'] = self._normalize_value(xfrom)
-        if api_key is not None:
-            api_params['apiKey'] = self._normalize_value(api_key)
-        if enabled is not None:
-            api_params['enabled'] = self._normalize_value(enabled)
-
-        response = self.client.call(
-            'post',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=Provider)
-
-    def update_telnyx_provider(
-        self,
-        provider_id: str,
-        name: Optional[str] = None,
-        enabled: Optional[bool] = None,
-        api_key: Optional[str] = None,
-        xfrom: Optional[str] = None,
-    ) -> Provider:
-        """
-        Update the Telnyx provider.
-
-        Parameters
-        ----------
-        provider_id : str
-            Provider ID.
-        name : Optional[str]
-            Provider name.
-        enabled : Optional[bool]
-            Set as enabled.
-        api_key : Optional[str]
-            Telnyx API key.
-        xfrom : Optional[str]
-            Sender Phone number. Format this number with a leading '+' and a country code, e.g., +16175551212.
-        Returns
-        -------
-        Provider
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/messaging/providers/telnyx/{providerId}'
-        api_params = {}
-        if provider_id is None or provider_id == '':
-            raise AppwriteException('Missing required parameter: "provider_id"')
-        api_path = api_path.replace('{providerId}', self._encode_path(provider_id))
-        if name is not None:
-            api_params['name'] = self._normalize_value(name)
-        if enabled is not None:
-            api_params['enabled'] = self._normalize_value(enabled)
         if api_key is not None:
             api_params['apiKey'] = self._normalize_value(api_key)
         if xfrom is not None:

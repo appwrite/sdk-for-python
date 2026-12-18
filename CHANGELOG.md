@@ -1,31 +1,9 @@
 # Change Log
 
-## 30.0.0
+## 29.1.0
 
-* Breaking: Updated the `X-Appwrite-Response-Format` header to `2.8.1`, matching Appwrite 2.8
-* Breaking: Moved team photos from `teams.getPhoto`, `teams.updatePhoto` and `teams.deletePhoto` to `avatars.getTeamPhoto`, `avatars.updateTeamPhoto` and `avatars.deleteTeamPhoto`
-* Breaking: Removed `poolerCpuRequest`, `poolerCpuLimit`, `poolerMemoryRequest` and `poolerMemoryLimit` from `mysql.updatePooler`, `postgresql.updatePooler` and the `DedicatedDatabasePooler` model
-* Breaking: Added `userId` before `onProgress` in `avatars.updatePhoto`; pass `onProgress` by name
-* Breaking: Added `framework` before `emailEnabled` in `functions.update`
-* Breaking: Added `goalId` before `dateRange` in `analytics.listMetrics`; pass the later parameters by name
-* Breaking: Added `password`, `attempts` and `attemptsInterval` before `schedule` in `waf.createChallengeRule` and `waf.updateChallengeRule`
-* Breaking: Moved `value` before `ttl` in `domains.createRecordTXT`
-* Added: `logs` service to list and get function and site runtime logs
-* Added: `sandboxes` service to create, fork and manage sandboxes, their ports, processes and files
-* Added: QR code sign-in with `account.createQRToken`, `getQRToken`, `getQRTokenStatus` and `updateQRTokenStatus`
-* Added: analytics goals with `analytics.createGoal`, `getGoal`, `listGoals`, `updateGoal` and `deleteGoal`
-* Added: team single sign-on with SSO domain and OIDC provider methods and `teams.updateSSORequired`
-* Added: `apps.getUsage`, `domains.getPrivacy`, `domains.updatePrivacy` and `domains.createRegistrantVerification`
-* Added: `functions.listFrameworks` and `framework` on `functions.create` and `functions.update`
-* Added: Telnyx SMS provider methods and `mutableContent` on push messages
-* Added: Bird, Clerk and Supabase OAuth2 providers with `project.updateOAuth2Bird`, `updateOAuth2Clerk` and `updateOAuth2Supabase`
-* Added: `queries` on `functions.listRuntimes`, `sites.listFrameworks`, the `locale` list methods and `videos.listCodecs`
-* Added: `stream` on the client for endpoints that answer with server-sent events
-* Added: Deno 1.21, 1.24 and 1.35, .NET 11, Java 27 and Kotlin 2.5 runtimes
-* Added: location and network fields on `Session`, `buildStartedAt` on `Deployment` and `framework` on `Function`
-* Updated: `ttl`, `priority`, `weight` and `port` are optional on the domain record methods
-* Updated: `avatars.deletePhoto` accepts an optional `userId`
-* Updated: update methods in `databases`, `documentsDB`, `tablesDB`, `vectorsDB`, `storage.updateBucket` and `webhooks.update` accept null for `enabled` and similar flags
+* Added: `logs` service with `list` and `get` to read the runtime logs that functions, sites and dedicated databases write to stdout and stderr
+* Added: `RuntimeLog` and `RuntimeLogList` models
 
 ## 29.0.0
 

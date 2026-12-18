@@ -14,7 +14,7 @@ result: DnsRecord = domains.create_record_aaaa(
     domain_id = '<DOMAIN_ID>',
     name = '',
     value = '',
-    ttl = 1, # optional
+    ttl = 1,
     comment = '<COMMENT>' # optional
 )
 

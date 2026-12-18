@@ -145,7 +145,7 @@ class AccountServiceTest(unittest.TestCase):
             "$updatedAt": "2020-10-15T06:38:00.000+00:00",
             "userId": "5e5ea5c16897e",
             "appId": "5e5ea5c16897e",
-            "cimdUrl": "https://example.com/.well-known/client-metadata.json",
+            "cimdUrl": "https:\/\/example.com\/.well-known\/client-metadata.json",
             "scopes": [],
             "resources": [],
             "authorizationDetails": "[{\"type\":\"calendar\",\"identifier\":\"primary\",\"actions\":[\"read_events\",\"create_event\"]}]",
@@ -236,7 +236,7 @@ class AccountServiceTest(unittest.TestCase):
             "consentId": "5e5ea5c16897e",
             "userId": "5e5ea5c16897e",
             "appId": "5e5ea5c16897e",
-            "cimdUrl": "https://example.com/.well-known/client-metadata.json",
+            "cimdUrl": "https:\/\/example.com\/.well-known\/client-metadata.json",
             "scopes": [],
             "resources": [],
             "authorizationDetails": "[{\"type\":\"calendar\",\"identifier\":\"primary\",\"actions\":[\"read_events\",\"create_event\"]}]",
@@ -613,7 +613,7 @@ class AccountServiceTest(unittest.TestCase):
     def test_create_mfa_authenticator(self, m):
         data = {
             "secret": "[SHARED_SECRET]",
-            "uri": "otpauth://totp/appwrite:user@example.com?secret=[SHARED_SECRET]&issuer=appwrite",
+            "uri": "otpauth:\/\/totp\/appwrite:user@example.com?secret=[SHARED_SECRET]&issuer=appwrite",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -639,7 +639,7 @@ class AccountServiceTest(unittest.TestCase):
     def test_create_mfa_authenticator(self, m):
         data = {
             "secret": "[SHARED_SECRET]",
-            "uri": "otpauth://totp/appwrite:user@example.com?secret=[SHARED_SECRET]&issuer=appwrite",
+            "uri": "otpauth:\/\/totp\/appwrite:user@example.com?secret=[SHARED_SECRET]&issuer=appwrite",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -2595,190 +2595,6 @@ class AccountServiceTest(unittest.TestCase):
             {
                 'userId': '<USER_ID>',
                 'phone': '+12065550100',
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_create_qr_token(self, m):
-        data = {
-            "$id": "bb8ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "secret": "",
-            "url": "https://example.com/approve?tokenId=bb8ea5c16897e",
-            "phrase": "Golden Fox",
-            "status": "pending",
-            "expire": "2020-10-15T06:38:00.000+00:00",
-            "ip": "127.0.0.1",
-            "osCode": "Mac",
-            "osName": "Mac",
-            "osVersion": "Mac",
-            "clientType": "browser",
-            "clientCode": "CM",
-            "clientName": "Chrome Mobile iOS",
-            "clientVersion": "84.0",
-            "clientEngine": "WebKit",
-            "clientEngineVersion": "605.1.15",
-            "deviceName": "smartphone",
-            "deviceBrand": "Google",
-            "deviceModel": "Nexus 5",
-            "countryCode": "US",
-            "countryName": "United States",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'POST',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.account.create_qr_token(
-            'https://example.com',
-            phrase=False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/account/tokens/qr',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'url': 'https://example.com',
-                'phrase': False,
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_get_qr_token(self, m):
-        data = {
-            "$id": "bb8ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "secret": "",
-            "url": "https://example.com/approve?tokenId=bb8ea5c16897e",
-            "phrase": "Golden Fox",
-            "status": "pending",
-            "expire": "2020-10-15T06:38:00.000+00:00",
-            "ip": "127.0.0.1",
-            "osCode": "Mac",
-            "osName": "Mac",
-            "osVersion": "Mac",
-            "clientType": "browser",
-            "clientCode": "CM",
-            "clientName": "Chrome Mobile iOS",
-            "clientVersion": "84.0",
-            "clientEngine": "WebKit",
-            "clientEngineVersion": "605.1.15",
-            "deviceName": "smartphone",
-            "deviceBrand": "Google",
-            "deviceModel": "Nexus 5",
-            "countryCode": "US",
-            "countryName": "United States",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.account.get_qr_token(
-            '<TOKEN_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/account/tokens/qr/<TOKEN_ID>',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(sent, {})
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_get_qr_token_status(self, m):
-        data = {
-            "tokenId": "bb8ea5c16897e",
-            "status": "approved",
-            "userId": "5e5ea5c168bb8",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.account.get_qr_token_status(
-            '<TOKEN_ID>',
-            '<SECRET>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/account/tokens/qr/<TOKEN_ID>/status',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(
-            sent,
-            {
-                'secret': ['<SECRET>'],
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_update_qr_token_status(self, m):
-        data = {
-            "$id": "bb8ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "secret": "",
-            "url": "https://example.com/approve?tokenId=bb8ea5c16897e",
-            "phrase": "Golden Fox",
-            "status": "pending",
-            "expire": "2020-10-15T06:38:00.000+00:00",
-            "ip": "127.0.0.1",
-            "osCode": "Mac",
-            "osName": "Mac",
-            "osVersion": "Mac",
-            "clientType": "browser",
-            "clientCode": "CM",
-            "clientName": "Chrome Mobile iOS",
-            "clientVersion": "84.0",
-            "clientEngine": "WebKit",
-            "clientEngineVersion": "605.1.15",
-            "deviceName": "smartphone",
-            "deviceBrand": "Google",
-            "deviceModel": "Nexus 5",
-            "countryCode": "US",
-            "countryName": "United States",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'PATCH',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.account.update_qr_token_status(
-            '<TOKEN_ID>',
-            'approved',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/account/tokens/qr/<TOKEN_ID>/status',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'status': 'approved',
             },
         )
         self.assertEqual(response.to_dict(), data)

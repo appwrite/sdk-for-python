@@ -9,7 +9,6 @@ from ..enums.domain_registration_type import DomainRegistrationType
 from ..models.domain_price import DomainPrice
 from ..models.domain_prices_list import DomainPricesList
 from ..models.dns_records_list import DnsRecordsList
-from ..models.domain_privacy import DomainPrivacy
 from ..models.dns_record import DnsRecord
 from ..models.domain_transfer_status import DomainTransferStatus
 
@@ -75,8 +74,6 @@ class Domains(Service):
     ) -> Domain:
         """
         Create a new domain. Before creating a domain, you need to ensure that your DNS provider is properly configured. After creating the domain, you can use the verification endpoint to check if the domain is ready to be used.
-
-        If another organization already holds the domain, prove that you control its DNS by adding the TXT record at `_appwrite.<domain>` the `domain_claim_required` error names, then create the domain again: it moves to your organization, and the other organization's domain and its DNS records are deleted. Its value names your organization and the generation of it the claim is for, so a record left behind by a deleted organization claims nothing; remove the record once the domain has moved. A domain registered through Appwrite by another organization cannot be claimed this way.
 
         Parameters
         ----------
@@ -884,93 +881,6 @@ class Domains(Service):
 
         return self._parse_response(response, model=DnsRecordsList)
 
-    def get_privacy(
-        self,
-        domain_id: str,
-    ) -> DomainPrivacy:
-        """
-        Get whether the registrant's contact details are hidden in the public WHOIS record of a domain registered with Appwrite.
-
-        Parameters
-        ----------
-        domain_id : str
-            Domain unique ID.
-        Returns
-        -------
-        DomainPrivacy
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/domains/{domainId}/privacy'
-        api_params = {}
-        if domain_id is None or domain_id == '':
-            raise AppwriteException('Missing required parameter: "domain_id"')
-        api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
-
-        response = self.client.call(
-            'get',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=DomainPrivacy)
-
-    def update_privacy(
-        self,
-        domain_id: str,
-        enabled: bool,
-    ) -> DomainPrivacy:
-        """
-        Hide or show the registrant's contact details in the public WHOIS record of a domain registered with Appwrite. New domains have privacy enabled wherever their extension supports it.
-
-        Parameters
-        ----------
-        domain_id : str
-            Domain unique ID.
-        enabled : bool
-            Whether to hide the registrant's contact details in WHOIS.
-        Returns
-        -------
-        DomainPrivacy
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/domains/{domainId}/privacy'
-        api_params = {}
-        if domain_id is None or domain_id == '':
-            raise AppwriteException('Missing required parameter: "domain_id"')
-        if enabled is None:
-            raise AppwriteException('Missing required parameter: "enabled"')
-        api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
-        api_params['enabled'] = self._normalize_value(enabled)
-
-        response = self.client.call(
-            'patch',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=DomainPrivacy)
-
     def list_records(
         self,
         domain_id: str,
@@ -1027,7 +937,7 @@ class Domains(Service):
         domain_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1042,7 +952,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             IPv4 address for this A record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment explaining what this record is for.
@@ -1065,11 +975,12 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1092,7 +1003,7 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1110,7 +1021,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             IPv4 address for this A record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment explaining what this record is for.
@@ -1135,12 +1046,13 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1162,7 +1074,7 @@ class Domains(Service):
         domain_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1177,7 +1089,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             IPv6 address for this AAAA record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment explaining what this record is for.
@@ -1200,11 +1112,12 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1227,7 +1140,7 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1245,7 +1158,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             IPv6 address for this AAAA record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -1270,12 +1183,13 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1297,7 +1211,7 @@ class Domains(Service):
         domain_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1313,7 +1227,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Target domain for this ALIAS record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -1336,11 +1250,12 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1363,7 +1278,7 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1383,7 +1298,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Target domain for this ALIAS record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -1408,12 +1323,13 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1435,7 +1351,7 @@ class Domains(Service):
         domain_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1450,7 +1366,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             CAA value (e.g. issuer domain).
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -1473,11 +1389,12 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1500,7 +1417,7 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1518,7 +1435,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             CAA value (e.g. issuer domain).
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -1543,12 +1460,13 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1570,7 +1488,7 @@ class Domains(Service):
         domain_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1588,7 +1506,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`. A CNAME cannot be at the domain itself; use an ALIAS record there. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Canonical target for this CNAME record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -1611,11 +1529,12 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1638,7 +1557,7 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1654,7 +1573,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`. A CNAME cannot be at the domain itself; use an ALIAS record there. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Canonical target for this CNAME record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -1679,12 +1598,13 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1706,7 +1626,7 @@ class Domains(Service):
         domain_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1721,7 +1641,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Target for the HTTPS record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -1744,11 +1664,12 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1771,7 +1692,7 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1789,7 +1710,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Target for the HTTPS record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -1814,12 +1735,13 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1841,8 +1763,8 @@ class Domains(Service):
         domain_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
-        priority: Optional[float] = None,
+        ttl: float,
+        priority: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1859,9 +1781,9 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Mail server domain for this MX record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
-        priority : Optional[float]
+        priority : float
             MX priority. Lower values are tried first.
         comment : Optional[str]
             A comment for this record.
@@ -1884,13 +1806,15 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
+        if priority is None:
+            raise AppwriteException('Missing required parameter: "priority"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
-        if priority is not None:
-            api_params['priority'] = self._normalize_value(priority)
+        api_params['ttl'] = self._normalize_value(ttl)
+        api_params['priority'] = self._normalize_value(priority)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1913,8 +1837,8 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
-        priority: Optional[float] = None,
+        ttl: float,
+        priority: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -1930,9 +1854,9 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Mail server domain for this MX record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
-        priority : Optional[float]
+        priority : float
             MX priority. Lower values are tried first.
         comment : Optional[str]
             A comment for this record.
@@ -1957,14 +1881,16 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
+        if priority is None:
+            raise AppwriteException('Missing required parameter: "priority"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
-        if priority is not None:
-            api_params['priority'] = self._normalize_value(priority)
+        api_params['ttl'] = self._normalize_value(ttl)
+        api_params['priority'] = self._normalize_value(priority)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -1986,7 +1912,7 @@ class Domains(Service):
         domain_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -2001,7 +1927,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Nameserver target for this NS record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -2024,11 +1950,12 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -2051,7 +1978,7 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -2070,7 +1997,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Nameserver target for this NS record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -2095,12 +2022,13 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -2122,10 +2050,10 @@ class Domains(Service):
         domain_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
-        priority: Optional[float] = None,
-        weight: Optional[float] = None,
-        port: Optional[float] = None,
+        ttl: float,
+        priority: float,
+        weight: float,
+        port: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -2141,13 +2069,13 @@ class Domains(Service):
             Record name relative to the domain: the service and protocol, such as `_sip._tcp`. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Target hostname for this SRV record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
-        priority : Optional[float]
+        priority : float
             Record priority. Lower values are tried first.
-        weight : Optional[float]
+        weight : float
             Record weight, used to share load between targets of equal priority.
-        port : Optional[float]
+        port : float
             Port number for the service.
         comment : Optional[str]
             A comment for this record.
@@ -2170,17 +2098,21 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
+        if priority is None:
+            raise AppwriteException('Missing required parameter: "priority"')
+        if weight is None:
+            raise AppwriteException('Missing required parameter: "weight"')
+        if port is None:
+            raise AppwriteException('Missing required parameter: "port"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
-        if priority is not None:
-            api_params['priority'] = self._normalize_value(priority)
-        if weight is not None:
-            api_params['weight'] = self._normalize_value(weight)
-        if port is not None:
-            api_params['port'] = self._normalize_value(port)
+        api_params['ttl'] = self._normalize_value(ttl)
+        api_params['priority'] = self._normalize_value(priority)
+        api_params['weight'] = self._normalize_value(weight)
+        api_params['port'] = self._normalize_value(port)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -2203,14 +2135,27 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
-        priority: Optional[float] = None,
-        weight: Optional[float] = None,
-        port: Optional[float] = None,
+        ttl: float,
+        priority: float,
+        weight: float,
+        port: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
-        Update an existing SRV record for the given domain. Provide the service name and target hostname. If omitted, TTL defaults to 3600 seconds. Priority, weight and port each default to 0.
+        Update an existing SRV record for the given domain.
+
+        Required parameters:
+        - domainId: Domain unique ID
+        - recordId: DNS record unique ID
+        - name: Record name (service name)
+        - value: Target hostname for this SRV record
+        - ttl: Time to live, in seconds
+        - priority: Record priority
+        - weight: Record weight
+        - port: Port number for the service
+
+        Optional parameters:
+        - comment: A comment for this record
 
         Parameters
         ----------
@@ -2222,13 +2167,13 @@ class Domains(Service):
             Record name relative to the domain: the service and protocol, such as `_sip._tcp`. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             Target hostname for this SRV record.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
-        priority : Optional[float]
+        priority : float
             Record priority. Lower values are tried first.
-        weight : Optional[float]
+        weight : float
             Record weight, used to share load between targets of equal priority.
-        port : Optional[float]
+        port : float
             Port number for the service.
         comment : Optional[str]
             A comment for this record.
@@ -2253,18 +2198,22 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
+        if priority is None:
+            raise AppwriteException('Missing required parameter: "priority"')
+        if weight is None:
+            raise AppwriteException('Missing required parameter: "weight"')
+        if port is None:
+            raise AppwriteException('Missing required parameter: "port"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
-        if priority is not None:
-            api_params['priority'] = self._normalize_value(priority)
-        if weight is not None:
-            api_params['weight'] = self._normalize_value(weight)
-        if port is not None:
-            api_params['port'] = self._normalize_value(port)
+        api_params['ttl'] = self._normalize_value(ttl)
+        api_params['priority'] = self._normalize_value(priority)
+        api_params['weight'] = self._normalize_value(weight)
+        api_params['port'] = self._normalize_value(port)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -2285,8 +2234,8 @@ class Domains(Service):
         self,
         domain_id: str,
         name: str,
+        ttl: float,
         value: Optional[str] = None,
-        ttl: Optional[float] = None,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -2300,10 +2249,10 @@ class Domains(Service):
             Domain unique ID.
         name : str
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
+        ttl : float
+            Time to live, in seconds. Must be between 1 and 2147483647.
         value : Optional[str]
             TXT record value.
-        ttl : Optional[float]
-            Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
         Returns
@@ -2323,12 +2272,13 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "domain_id"')
         if name is None:
             raise AppwriteException('Missing required parameter: "name"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_params['name'] = self._normalize_value(name)
         if value is not None:
             api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -2351,7 +2301,7 @@ class Domains(Service):
         record_id: str,
         name: str,
         value: str,
-        ttl: Optional[float] = None,
+        ttl: float,
         comment: Optional[str] = None,
     ) -> DnsRecord:
         """
@@ -2370,7 +2320,7 @@ class Domains(Service):
             Record name relative to the domain, such as `www`, or `@` for the domain itself. A full name ending in the domain is also accepted and stored relative to it.
         value : str
             TXT record value.
-        ttl : Optional[float]
+        ttl : float
             Time to live, in seconds. Must be between 1 and 2147483647.
         comment : Optional[str]
             A comment for this record.
@@ -2395,12 +2345,13 @@ class Domains(Service):
             raise AppwriteException('Missing required parameter: "name"')
         if value is None:
             raise AppwriteException('Missing required parameter: "value"')
+        if ttl is None:
+            raise AppwriteException('Missing required parameter: "ttl"')
         api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
         api_path = api_path.replace('{recordId}', self._encode_path(record_id))
         api_params['name'] = self._normalize_value(name)
         api_params['value'] = self._normalize_value(value)
-        if ttl is not None:
-            api_params['ttl'] = self._normalize_value(ttl)
+        api_params['ttl'] = self._normalize_value(ttl)
         if comment is not None:
             api_params['comment'] = self._normalize_value(comment)
 
@@ -2504,49 +2455,6 @@ class Domains(Service):
 
         response = self.client.call(
             'delete',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return response
-
-    def create_registrant_verification(
-        self,
-        domain_id: str,
-    ) -> Dict[str, Any]:
-        """
-        Send the registrant verification email of a domain again. The registrant has to open the link in it
-        by the domain's `registrantVerificationDeadline`, or the domain can be suspended. An email can be
-        sent once every 15 minutes.
-
-        Parameters
-        ----------
-        domain_id : str
-            Domain unique ID.
-        Returns
-        -------
-        Dict[str, Any]
-            API response as a dictionary
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/domains/{domainId}/registrant/verification'
-        api_params = {}
-        if domain_id is None or domain_id == '':
-            raise AppwriteException('Missing required parameter: "domain_id"')
-        api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
-
-        response = self.client.call(
-            'post',
             api_path,
             {
                 'X-Appwrite-Project': self.client.get_config('project'),

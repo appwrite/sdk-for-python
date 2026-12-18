@@ -11,8 +11,7 @@ client.set_key('<YOUR_API_KEY>') # Your secret API key
 functions = Functions(client)
 
 result: RuntimeList = functions.list_runtimes(
-    total = False, # optional
-    queries = [] # optional
+    total = False # optional
 )
 
 print(result.model_dump())

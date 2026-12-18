@@ -11,8 +11,7 @@ client.set_session('') # The user session to authenticate with
 locale = Locale(client)
 
 result: LocaleCodeList = locale.list_codes(
-    total = False, # optional
-    queries = [] # optional
+    total = False # optional
 )
 
 print(result.model_dump())

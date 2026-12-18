@@ -59,8 +59,6 @@ class Function(AppwriteModel):
         The entrypoint file used to execute the deployment.
     commands : str
         The build command used to build the deployment.
-    framework : str
-        Web framework the function runs, such as `express`. Empty for a function written for the Appwrite runtime.
     version : str
         Version of Open Runtimes used for the function.
     installationid : str
@@ -115,7 +113,6 @@ class Function(AppwriteModel):
     timeout: float = Field(..., alias='timeout')
     entrypoint: str = Field(..., alias='entrypoint')
     commands: str = Field(..., alias='commands')
-    framework: str = Field(..., alias='framework')
     version: str = Field(..., alias='version')
     installationid: str = Field(..., alias='installationId')
     providerrepositoryid: str = Field(..., alias='providerRepositoryId')
@@ -184,8 +181,6 @@ class Function(AppwriteModel):
             data['entrypoint'] = ''
         if 'commands' not in data:
             data['commands'] = ''
-        if 'framework' not in data:
-            data['framework'] = ''
         if 'version' not in data:
             data['version'] = 'v5'
         if 'installationId' not in data and 'installationid' not in data:

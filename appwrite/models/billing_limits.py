@@ -22,8 +22,6 @@ class BillingLimits(AppwriteModel):
         GBHours limit
     imagetransformations : Optional[float]
         Image transformations limit
-    reviewcredits : Optional[float]
-        Code review credits limit
     authphone : Optional[float]
         Auth phone limit
     budgetlimit : Optional[float]
@@ -36,6 +34,5 @@ class BillingLimits(AppwriteModel):
     executions: Optional[float] = Field(default=None, alias='executions')
     gbhours: Optional[float] = Field(default=None, alias='GBHours')
     imagetransformations: Optional[float] = Field(default=None, alias='imageTransformations')
-    reviewcredits: Optional[float] = Field(default=None, alias='reviewCredits')
     authphone: Optional[float] = Field(default=None, alias='authPhone')
     budgetlimit: Optional[float] = Field(default=None, alias='budgetLimit')

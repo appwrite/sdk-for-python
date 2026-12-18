@@ -70,32 +70,6 @@ class Session(AppwriteModel):
         Secret used to authenticate the user. Only included if the request was made with an API key
     mfaupdatedat : str
         Most recent date in ISO 8601 format when the session successfully passed MFA challenge.
-    city : Optional[str]
-        City
-    timezone : Optional[str]
-        Name of timezone
-    postalcode : Optional[str]
-        Postal code
-    latitude : Optional[float]
-        Latitude
-    longitude : Optional[float]
-        Longitude
-    continentcode : Optional[str]
-        Continent code in [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/List_of_country_codes) two-character format
-    weathercode : Optional[str]
-        Weather code associated with the session location
-    autonomoussystemnumber : Optional[str]
-        Autonomous System Number (ASN) of the session IP
-    autonomoussystemorganization : Optional[str]
-        Organization that owns the ASN
-    connectiontype : Optional[str]
-        Connection type of the session IP (e.g. cable, cellular, corporate)
-    connectionusagetype : Optional[str]
-        User type classification of the session IP (e.g. residential, business, hosting)
-    connectionorganization : Optional[str]
-        Registered organization of the session IP
-    isp : Optional[str]
-        Internet service provider of the session IP
     """
 
     id: str = Field(..., alias='$id')
@@ -128,19 +102,6 @@ class Session(AppwriteModel):
     factors: List[Any] = Field(..., alias='factors')
     secret: str = Field(..., alias='secret', json_schema_extra={'format': 'password'})
     mfaupdatedat: str = Field(..., alias='mfaUpdatedAt')
-    city: Optional[str] = Field(default=None, alias='city')
-    timezone: Optional[str] = Field(default=None, alias='timeZone')
-    postalcode: Optional[str] = Field(default=None, alias='postalCode')
-    latitude: Optional[float] = Field(default=None, alias='latitude')
-    longitude: Optional[float] = Field(default=None, alias='longitude')
-    continentcode: Optional[str] = Field(default=None, alias='continentCode')
-    weathercode: Optional[str] = Field(default=None, alias='weatherCode')
-    autonomoussystemnumber: Optional[str] = Field(default=None, alias='autonomousSystemNumber')
-    autonomoussystemorganization: Optional[str] = Field(default=None, alias='autonomousSystemOrganization')
-    connectiontype: Optional[str] = Field(default=None, alias='connectionType')
-    connectionusagetype: Optional[str] = Field(default=None, alias='connectionUsageType')
-    connectionorganization: Optional[str] = Field(default=None, alias='connectionOrganization')
-    isp: Optional[str] = Field(default=None, alias='isp')
 
     @model_validator(mode='before')
     @classmethod

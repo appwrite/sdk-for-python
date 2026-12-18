@@ -80,7 +80,7 @@ class SitesServiceTest(unittest.TestCase):
             "installationId": "6m40at4ejk5h2u9s1hboo",
             "providerRepositoryId": "appwrite",
             "providerBranch": "main",
-            "providerRootDirectory": "sites/helloWorld",
+            "providerRootDirectory": "sites\/helloWorld",
             "providerSilentMode": True,
             "providerComments": True,
             "providerDeployments": True,
@@ -189,7 +189,6 @@ class SitesServiceTest(unittest.TestCase):
         )
         response = self.sites.list_frameworks(
             total=False,
-            queries=[],
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -269,7 +268,7 @@ class SitesServiceTest(unittest.TestCase):
             "installationId": "6m40at4ejk5h2u9s1hboo",
             "providerRepositoryId": "appwrite",
             "providerBranch": "main",
-            "providerRootDirectory": "sites/helloWorld",
+            "providerRootDirectory": "sites\/helloWorld",
             "providerSilentMode": True,
             "providerComments": True,
             "providerDeployments": True,
@@ -334,7 +333,7 @@ class SitesServiceTest(unittest.TestCase):
             "installationId": "6m40at4ejk5h2u9s1hboo",
             "providerRepositoryId": "appwrite",
             "providerBranch": "main",
-            "providerRootDirectory": "sites/helloWorld",
+            "providerRootDirectory": "sites\/helloWorld",
             "providerSilentMode": True,
             "providerComments": True,
             "providerDeployments": True,
@@ -480,7 +479,7 @@ class SitesServiceTest(unittest.TestCase):
             "installationId": "6m40at4ejk5h2u9s1hboo",
             "providerRepositoryId": "appwrite",
             "providerBranch": "main",
-            "providerRootDirectory": "sites/helloWorld",
+            "providerRootDirectory": "sites\/helloWorld",
             "providerSilentMode": True,
             "providerComments": True,
             "providerDeployments": True,
@@ -551,7 +550,7 @@ class SitesServiceTest(unittest.TestCase):
             "installationId": "6m40at4ejk5h2u9s1hboo",
             "providerRepositoryId": "appwrite",
             "providerBranch": "main",
-            "providerRootDirectory": "sites/helloWorld",
+            "providerRootDirectory": "sites\/helloWorld",
             "providerSilentMode": True,
             "providerComments": True,
             "providerDeployments": True,
@@ -649,14 +648,14 @@ class SitesServiceTest(unittest.TestCase):
             "buildDuration": 128.0,
             "providerRepositoryName": "database",
             "providerRepositoryOwner": "utopia",
-            "providerRepositoryUrl": "https://github.com/vermakhushboo/g4-node-function",
+            "providerRepositoryUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function",
             "providerCommitHash": "7c3f25d",
-            "providerCommitAuthorUrl": "https://github.com/vermakhushboo",
+            "providerCommitAuthorUrl": "https:\/\/github.com\/vermakhushboo",
             "providerCommitAuthor": "Khushboo Verma",
             "providerCommitMessage": "Update index.js",
-            "providerCommitUrl": "https://github.com/vermakhushboo/g4-node-function/commit/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
+            "providerCommitUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function\/commit\/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
             "providerBranch": "0.7.x",
-            "providerBranchUrl": "https://github.com/vermakhushboo/appwrite/tree/0.7.x",
+            "providerBranchUrl": "https:\/\/github.com\/vermakhushboo\/appwrite\/tree\/0.7.x",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -720,14 +719,14 @@ class SitesServiceTest(unittest.TestCase):
             "buildDuration": 128.0,
             "providerRepositoryName": "database",
             "providerRepositoryOwner": "utopia",
-            "providerRepositoryUrl": "https://github.com/vermakhushboo/g4-node-function",
+            "providerRepositoryUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function",
             "providerCommitHash": "7c3f25d",
-            "providerCommitAuthorUrl": "https://github.com/vermakhushboo",
+            "providerCommitAuthorUrl": "https:\/\/github.com\/vermakhushboo",
             "providerCommitAuthor": "Khushboo Verma",
             "providerCommitMessage": "Update index.js",
-            "providerCommitUrl": "https://github.com/vermakhushboo/g4-node-function/commit/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
+            "providerCommitUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function\/commit\/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
             "providerBranch": "0.7.x",
-            "providerBranchUrl": "https://github.com/vermakhushboo/appwrite/tree/0.7.x",
+            "providerBranchUrl": "https:\/\/github.com\/vermakhushboo\/appwrite\/tree\/0.7.x",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -777,14 +776,14 @@ class SitesServiceTest(unittest.TestCase):
             "buildDuration": 128.0,
             "providerRepositoryName": "database",
             "providerRepositoryOwner": "utopia",
-            "providerRepositoryUrl": "https://github.com/vermakhushboo/g4-node-function",
+            "providerRepositoryUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function",
             "providerCommitHash": "7c3f25d",
-            "providerCommitAuthorUrl": "https://github.com/vermakhushboo",
+            "providerCommitAuthorUrl": "https:\/\/github.com\/vermakhushboo",
             "providerCommitAuthor": "Khushboo Verma",
             "providerCommitMessage": "Update index.js",
-            "providerCommitUrl": "https://github.com/vermakhushboo/g4-node-function/commit/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
+            "providerCommitUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function\/commit\/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
             "providerBranch": "0.7.x",
-            "providerBranchUrl": "https://github.com/vermakhushboo/appwrite/tree/0.7.x",
+            "providerBranchUrl": "https:\/\/github.com\/vermakhushboo\/appwrite\/tree\/0.7.x",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -844,14 +843,14 @@ class SitesServiceTest(unittest.TestCase):
             "buildDuration": 128.0,
             "providerRepositoryName": "database",
             "providerRepositoryOwner": "utopia",
-            "providerRepositoryUrl": "https://github.com/vermakhushboo/g4-node-function",
+            "providerRepositoryUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function",
             "providerCommitHash": "7c3f25d",
-            "providerCommitAuthorUrl": "https://github.com/vermakhushboo",
+            "providerCommitAuthorUrl": "https:\/\/github.com\/vermakhushboo",
             "providerCommitAuthor": "Khushboo Verma",
             "providerCommitMessage": "Update index.js",
-            "providerCommitUrl": "https://github.com/vermakhushboo/g4-node-function/commit/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
+            "providerCommitUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function\/commit\/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
             "providerBranch": "0.7.x",
-            "providerBranchUrl": "https://github.com/vermakhushboo/appwrite/tree/0.7.x",
+            "providerBranchUrl": "https:\/\/github.com\/vermakhushboo\/appwrite\/tree\/0.7.x",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -905,14 +904,14 @@ class SitesServiceTest(unittest.TestCase):
             "buildDuration": 128.0,
             "providerRepositoryName": "database",
             "providerRepositoryOwner": "utopia",
-            "providerRepositoryUrl": "https://github.com/vermakhushboo/g4-node-function",
+            "providerRepositoryUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function",
             "providerCommitHash": "7c3f25d",
-            "providerCommitAuthorUrl": "https://github.com/vermakhushboo",
+            "providerCommitAuthorUrl": "https:\/\/github.com\/vermakhushboo",
             "providerCommitAuthor": "Khushboo Verma",
             "providerCommitMessage": "Update index.js",
-            "providerCommitUrl": "https://github.com/vermakhushboo/g4-node-function/commit/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
+            "providerCommitUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function\/commit\/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
             "providerBranch": "0.7.x",
-            "providerBranchUrl": "https://github.com/vermakhushboo/appwrite/tree/0.7.x",
+            "providerBranchUrl": "https:\/\/github.com\/vermakhushboo\/appwrite\/tree\/0.7.x",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -1013,14 +1012,14 @@ class SitesServiceTest(unittest.TestCase):
             "buildDuration": 128.0,
             "providerRepositoryName": "database",
             "providerRepositoryOwner": "utopia",
-            "providerRepositoryUrl": "https://github.com/vermakhushboo/g4-node-function",
+            "providerRepositoryUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function",
             "providerCommitHash": "7c3f25d",
-            "providerCommitAuthorUrl": "https://github.com/vermakhushboo",
+            "providerCommitAuthorUrl": "https:\/\/github.com\/vermakhushboo",
             "providerCommitAuthor": "Khushboo Verma",
             "providerCommitMessage": "Update index.js",
-            "providerCommitUrl": "https://github.com/vermakhushboo/g4-node-function/commit/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
+            "providerCommitUrl": "https:\/\/github.com\/vermakhushboo\/g4-node-function\/commit\/60c0416257a9cbcdd96b2d370c38d8f8d150ccfb",
             "providerBranch": "0.7.x",
-            "providerBranchUrl": "https://github.com/vermakhushboo/appwrite/tree/0.7.x",
+            "providerBranchUrl": "https:\/\/github.com\/vermakhushboo\/appwrite\/tree\/0.7.x",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -1089,7 +1088,7 @@ class SitesServiceTest(unittest.TestCase):
             "trigger": "http",
             "status": "processing",
             "requestMethod": "GET",
-            "requestPath": "/articles?id=5",
+            "requestPath": "\/articles?id=5",
             "requestHeaders": [],
             "responseStatusCode": 200.0,
             "responseBody": "",

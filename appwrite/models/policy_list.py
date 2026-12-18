@@ -22,7 +22,6 @@ from .policy_deny_corporate_email import PolicyDenyCorporateEmail
 from .policy_deny_realtime_guests import PolicyDenyRealtimeGuests
 from .policy_passkey import PolicyPasskey
 from .policy_account_devices import PolicyAccountDevices
-from .policy_ai_data import PolicyAiData
 
 
 class PolicyList(AppwriteModel):
@@ -33,7 +32,7 @@ class PolicyList(AppwriteModel):
     ----------
     total : float
         Total number of policies in the given project.
-    policies : List[Union[PolicyPasswordDictionary, PolicyPasswordHistory, PolicyPasswordStrength, PolicyPasswordPersonalData, PolicyPasswordPwned, PolicyPasswordRotation, PolicySessionAlert, PolicySessionDuration, PolicySessionInvalidation, PolicySessionLimit, PolicyUserLimit, PolicyMembershipPrivacy, PolicyMfaFactors, PolicyDenyAliasedEmail, PolicyDenyDisposableEmail, PolicyDenyFreeEmail, PolicyDenyCorporateEmail, PolicyDenyRealtimeGuests, PolicyPasskey, PolicyAccountDevices, PolicyAiData]]
+    policies : List[Union[PolicyPasswordDictionary, PolicyPasswordHistory, PolicyPasswordStrength, PolicyPasswordPersonalData, PolicyPasswordPwned, PolicyPasswordRotation, PolicySessionAlert, PolicySessionDuration, PolicySessionInvalidation, PolicySessionLimit, PolicyUserLimit, PolicyMembershipPrivacy, PolicyMfaFactors, PolicyDenyAliasedEmail, PolicyDenyDisposableEmail, PolicyDenyFreeEmail, PolicyDenyCorporateEmail, PolicyDenyRealtimeGuests, PolicyPasskey, PolicyAccountDevices]]
         List of policies.
     """
 
@@ -60,7 +59,6 @@ class PolicyList(AppwriteModel):
             PolicyDenyRealtimeGuests,
             PolicyPasskey,
             PolicyAccountDevices,
-            PolicyAiData,
         ]
     ] = Field(..., alias='policies')
 

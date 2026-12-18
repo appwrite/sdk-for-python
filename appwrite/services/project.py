@@ -24,11 +24,9 @@ from ..enums.project_o_auth2_auth0_prompt import ProjectOAuth2Auth0Prompt
 from ..models.o_auth2_auth0 import OAuth2Auth0
 from ..models.o_auth2_authentik import OAuth2Authentik
 from ..models.o_auth2_autodesk import OAuth2Autodesk
-from ..models.o_auth2_bird import OAuth2Bird
 from ..models.o_auth2_bitbucket import OAuth2Bitbucket
 from ..models.o_auth2_bitly import OAuth2Bitly
 from ..models.o_auth2_box import OAuth2Box
-from ..models.o_auth2_clerk import OAuth2Clerk
 from ..models.o_auth2_cloudflare import OAuth2Cloudflare
 from ..models.o_auth2_dailymotion import OAuth2Dailymotion
 from ..enums.project_o_auth2_discord_prompt import ProjectOAuth2DiscordPrompt
@@ -75,7 +73,6 @@ from ..models.o_auth2_slack import OAuth2Slack
 from ..models.o_auth2_spotify import OAuth2Spotify
 from ..models.o_auth2_strava import OAuth2Strava
 from ..models.o_auth2_stripe import OAuth2Stripe
-from ..models.o_auth2_supabase import OAuth2Supabase
 from ..models.o_auth2_tik_tok import OAuth2TikTok
 from ..models.o_auth2_tradeshift import OAuth2Tradeshift
 from ..models.o_auth2_twitch import OAuth2Twitch
@@ -120,7 +117,6 @@ from ..models.policy_deny_corporate_email import PolicyDenyCorporateEmail
 from ..models.policy_deny_realtime_guests import PolicyDenyRealtimeGuests
 from ..models.policy_passkey import PolicyPasskey
 from ..models.policy_account_devices import PolicyAccountDevices
-from ..models.policy_ai_data import PolicyAiData
 from ..models.preferences import Preferences
 from ..enums.project_protocol_id import ProjectProtocolId
 from ..enums.project_service_id import ProjectServiceId
@@ -225,7 +221,7 @@ class Project(Service):
         Parameters
         ----------
         method_id : ProjectAuthMethodId
-            Auth Method ID. Possible values: email-password,magic-url,email-otp,anonymous,invites,jwt,phone,passkey,qr,ldap
+            Auth Method ID. Possible values: email-password,magic-url,email-otp,anonymous,invites,jwt,phone,passkey,ldap
         enabled : bool
             Auth method status.
         model_type : Type[T], optional
@@ -1166,7 +1162,7 @@ class Project(Service):
         Parameters
         ----------
         queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id, enabled
+            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Only supported methods are limit and offset
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
         Returns
@@ -1705,56 +1701,6 @@ class Project(Service):
 
         return self._parse_response(response, model=OAuth2Autodesk)
 
-    def update_o_auth2_bird(
-        self,
-        client_id: Optional[str] = None,
-        client_secret: Optional[str] = None,
-        enabled: Optional[bool] = None,
-    ) -> OAuth2Bird:
-        """
-        Update the project OAuth2 Bird configuration.
-
-        Parameters
-        ----------
-        client_id : Optional[str]
-            'Client ID' of Bird OAuth2 app. For example: oac_01m7sv000000000000008r9qt6
-        client_secret : Optional[str]
-            'Client Secret' of Bird OAuth2 app. For example: D6XGgt0000000000000000000000000000000l7JvQ8
-        enabled : Optional[bool]
-            OAuth2 sign-in method status. Set to true to enable new session creation. Setting to true will trigger end-to-end credentials validation, and will throw if the credentials are invalid.
-        Returns
-        -------
-        OAuth2Bird
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/project/oauth2/bird'
-        api_params = {}
-        if client_id is not None:
-            api_params['clientId'] = self._normalize_value(client_id)
-        if client_secret is not None:
-            api_params['clientSecret'] = self._normalize_value(client_secret)
-        if enabled is not None:
-            api_params['enabled'] = self._normalize_value(enabled)
-
-        response = self.client.call(
-            'patch',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=OAuth2Bird)
-
     def update_o_auth2_bitbucket(
         self,
         key: Optional[str] = None,
@@ -1904,61 +1850,6 @@ class Project(Service):
         )
 
         return self._parse_response(response, model=OAuth2Box)
-
-    def update_o_auth2_clerk(
-        self,
-        client_id: Optional[str] = None,
-        client_secret: Optional[str] = None,
-        endpoint: Optional[str] = None,
-        enabled: Optional[bool] = None,
-    ) -> OAuth2Clerk:
-        """
-        Update the project OAuth2 Clerk configuration.
-
-        Parameters
-        ----------
-        client_id : Optional[str]
-            'Client ID' of Clerk OAuth2 app. For example: 0000000000000000
-        client_secret : Optional[str]
-            'Client Secret' of Clerk OAuth2 app. For example: 00000000000000000000000000000000
-        endpoint : Optional[str]
-            Frontend API domain of the Clerk instance. For example: clerk.example.com
-        enabled : Optional[bool]
-            OAuth2 sign-in method status. Set to true to enable new session creation. Setting to true will trigger end-to-end credentials validation, and will throw if the credentials are invalid.
-        Returns
-        -------
-        OAuth2Clerk
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/project/oauth2/clerk'
-        api_params = {}
-        if client_id is not None:
-            api_params['clientId'] = self._normalize_value(client_id)
-        if client_secret is not None:
-            api_params['clientSecret'] = self._normalize_value(client_secret)
-        if endpoint is not None:
-            api_params['endpoint'] = self._normalize_value(endpoint)
-        if enabled is not None:
-            api_params['enabled'] = self._normalize_value(enabled)
-
-        response = self.client.call(
-            'patch',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=OAuth2Clerk)
 
     def update_o_auth2_cloudflare(
         self,
@@ -4020,56 +3911,6 @@ class Project(Service):
 
         return self._parse_response(response, model=OAuth2Stripe)
 
-    def update_o_auth2_supabase(
-        self,
-        client_id: Optional[str] = None,
-        client_secret: Optional[str] = None,
-        enabled: Optional[bool] = None,
-    ) -> OAuth2Supabase:
-        """
-        Update the project OAuth2 Supabase configuration.
-
-        Parameters
-        ----------
-        client_id : Optional[str]
-            'Client ID' of Supabase OAuth2 app. For example: 00000000-0000-0000-0000-000000000000
-        client_secret : Optional[str]
-            'Client Secret' of Supabase OAuth2 app. For example: 00000000000000000000000000000000
-        enabled : Optional[bool]
-            OAuth2 sign-in method status. Set to true to enable new session creation. Setting to true will trigger end-to-end credentials validation, and will throw if the credentials are invalid.
-        Returns
-        -------
-        OAuth2Supabase
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/project/oauth2/supabase'
-        api_params = {}
-        if client_id is not None:
-            api_params['clientId'] = self._normalize_value(client_id)
-        if client_secret is not None:
-            api_params['clientSecret'] = self._normalize_value(client_secret)
-        if enabled is not None:
-            api_params['enabled'] = self._normalize_value(enabled)
-
-        response = self.client.call(
-            'patch',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=OAuth2Supabase)
-
     def update_o_auth2_tik_tok(
         self,
         client_id: Optional[str] = None,
@@ -4909,8 +4750,6 @@ class Project(Service):
         OAuth2Strava,
         OAuth2VK,
         OAuth2Netlify,
-        OAuth2Clerk,
-        OAuth2Supabase,
         OAuth2Railway,
         OAuth2Reddit,
         OAuth2Vercel,
@@ -4920,7 +4759,6 @@ class Project(Service):
         OAuth2Roblox,
         OAuth2WorkOS,
         OAuth2Resend,
-        OAuth2Bird,
         OAuth2Cloudflare,
         OAuth2Linkedin,
         OAuth2Disqus,
@@ -4953,7 +4791,7 @@ class Project(Service):
             OAuth2 provider key. For example: github, google, apple.
         Returns
         -------
-        Union[OAuth2Github, OAuth2Discord, OAuth2Figma, OAuth2Dropbox, OAuth2Dailymotion, OAuth2Bitbucket, OAuth2Bitly, OAuth2Box, OAuth2Autodesk, OAuth2Google, OAuth2Zoom, OAuth2Zoho, OAuth2Yandex, OAuth2X, OAuth2WordPress, OAuth2Webflow, OAuth2Twitch, OAuth2Stripe, OAuth2Spotify, OAuth2Slack, OAuth2Podio, OAuth2Notion, OAuth2Salesforce, OAuth2Yahoo, OAuth2HuggingFace, OAuth2Instagram, OAuth2Patreon, OAuth2Strava, OAuth2VK, OAuth2Netlify, OAuth2Clerk, OAuth2Supabase, OAuth2Railway, OAuth2Reddit, OAuth2Vercel, OAuth2Atlassian, OAuth2Line, OAuth2Linear, OAuth2Roblox, OAuth2WorkOS, OAuth2Resend, OAuth2Bird, OAuth2Cloudflare, OAuth2Linkedin, OAuth2Disqus, OAuth2Amazon, OAuth2Etsy, OAuth2Facebook, OAuth2Tradeshift, OAuth2Paypal, OAuth2Gitlab, OAuth2Authentik, OAuth2Auth0, OAuth2FusionAuth, OAuth2Keycloak, OAuth2Oidc, OAuth2Apple, OAuth2Okta, OAuth2Kick, OAuth2Microsoft, OAuth2TikTok, OAuth2Kakao, OAuth2Naver, OAuth2Vipps]
+        Union[OAuth2Github, OAuth2Discord, OAuth2Figma, OAuth2Dropbox, OAuth2Dailymotion, OAuth2Bitbucket, OAuth2Bitly, OAuth2Box, OAuth2Autodesk, OAuth2Google, OAuth2Zoom, OAuth2Zoho, OAuth2Yandex, OAuth2X, OAuth2WordPress, OAuth2Webflow, OAuth2Twitch, OAuth2Stripe, OAuth2Spotify, OAuth2Slack, OAuth2Podio, OAuth2Notion, OAuth2Salesforce, OAuth2Yahoo, OAuth2HuggingFace, OAuth2Instagram, OAuth2Patreon, OAuth2Strava, OAuth2VK, OAuth2Netlify, OAuth2Railway, OAuth2Reddit, OAuth2Vercel, OAuth2Atlassian, OAuth2Line, OAuth2Linear, OAuth2Roblox, OAuth2WorkOS, OAuth2Resend, OAuth2Cloudflare, OAuth2Linkedin, OAuth2Disqus, OAuth2Amazon, OAuth2Etsy, OAuth2Facebook, OAuth2Tradeshift, OAuth2Paypal, OAuth2Gitlab, OAuth2Authentik, OAuth2Auth0, OAuth2FusionAuth, OAuth2Keycloak, OAuth2Oidc, OAuth2Apple, OAuth2Okta, OAuth2Kick, OAuth2Microsoft, OAuth2TikTok, OAuth2Kakao, OAuth2Naver, OAuth2Vipps]
             API response as one of the typed response models
 
         Raises
@@ -5070,12 +4908,6 @@ class Project(Service):
         if response.get('$id') == 'netlify':
             return self._parse_response(response, model=OAuth2Netlify)
 
-        if response.get('$id') == 'clerk':
-            return self._parse_response(response, model=OAuth2Clerk)
-
-        if response.get('$id') == 'supabase':
-            return self._parse_response(response, model=OAuth2Supabase)
-
         if response.get('$id') == 'railway':
             return self._parse_response(response, model=OAuth2Railway)
 
@@ -5102,9 +4934,6 @@ class Project(Service):
 
         if response.get('$id') == 'resend':
             return self._parse_response(response, model=OAuth2Resend)
-
-        if response.get('$id') == 'bird':
-            return self._parse_response(response, model=OAuth2Bird)
 
         if response.get('$id') == 'cloudflare':
             return self._parse_response(response, model=OAuth2Cloudflare)
@@ -5221,7 +5050,7 @@ class Project(Service):
         total: Optional[bool] = None,
     ) -> PlatformList:
         """
-        List the platforms and their configurations for the current project. A platform ID missing from this list may still be in use by another project.
+        Get a list of all platforms in the project. This endpoint returns an array of all platforms and their configurations.
 
         Parameters
         ----------
@@ -5272,7 +5101,7 @@ class Project(Service):
         Parameters
         ----------
         platform_id : str
-            Platform ID. Custom IDs must be unique across projects on the same Appwrite instance. To generate an ID, use `ID.unique()` in an SDK or pass `unique()` in a REST request. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+            Platform ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
         name : str
             Platform name. Max length: 128 chars.
         application_id : str
@@ -5387,7 +5216,7 @@ class Project(Service):
         Parameters
         ----------
         platform_id : str
-            Platform ID. Custom IDs must be unique across projects on the same Appwrite instance. To generate an ID, use `ID.unique()` in an SDK or pass `unique()` in a REST request. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+            Platform ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
         name : str
             Platform name. Max length: 128 chars.
         bundle_identifier : str
@@ -5493,7 +5322,7 @@ class Project(Service):
         Parameters
         ----------
         platform_id : str
-            Platform ID. Custom IDs must be unique across projects on the same Appwrite instance. To generate an ID, use `ID.unique()` in an SDK or pass `unique()` in a REST request. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+            Platform ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
         name : str
             Platform name. Max length: 128 chars.
         package_name : str
@@ -5599,7 +5428,7 @@ class Project(Service):
         Parameters
         ----------
         platform_id : str
-            Platform ID. Custom IDs must be unique across projects on the same Appwrite instance. To generate an ID, use `ID.unique()` in an SDK or pass `unique()` in a REST request. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+            Platform ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
         name : str
             Platform name. Max length: 128 chars.
         hostname : str
@@ -5705,7 +5534,7 @@ class Project(Service):
         Parameters
         ----------
         platform_id : str
-            Platform ID. Custom IDs must be unique across projects on the same Appwrite instance. To generate an ID, use `ID.unique()` in an SDK or pass `unique()` in a REST request. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
+            Platform ID. Choose a custom ID or generate a random ID with `ID.unique()`. Valid chars are a-z, A-Z, 0-9, period, hyphen, and underscore. Can't start with a special char. Max length is 36 chars.
         name : str
             Platform name. Max length: 128 chars.
         package_identifier_name : str
@@ -5914,7 +5743,7 @@ class Project(Service):
         Parameters
         ----------
         queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: $id
+            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Only supported methods are limit and offset
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
         Returns
@@ -6950,7 +6779,6 @@ class Project(Service):
         PolicyDenyRealtimeGuests,
         PolicyPasskey,
         PolicyAccountDevices,
-        PolicyAiData,
     ]:
         """
         Get a policy by its unique ID. This endpoint returns the current configuration for the requested project policy.
@@ -6958,10 +6786,10 @@ class Project(Service):
         Parameters
         ----------
         policy_id : ProjectPolicyId
-            Policy ID. Can be one of: password-dictionary, password-history, password-strength, password-personal-data, password-pwned, password-rotation, session-alert, session-duration, session-invalidation, session-limit, user-limit, membership-privacy, mfa-factors, deny-aliased-email, deny-disposable-email, deny-free-email, deny-corporate-email, deny-realtime-guests, passkey, account-devices, ai-data.
+            Policy ID. Can be one of: password-dictionary, password-history, password-strength, password-personal-data, password-pwned, password-rotation, session-alert, session-duration, session-invalidation, session-limit, user-limit, membership-privacy, mfa-factors, deny-aliased-email, deny-disposable-email, deny-free-email, deny-corporate-email, deny-realtime-guests, passkey, account-devices.
         Returns
         -------
-        Union[PolicyPasswordDictionary, PolicyPasswordHistory, PolicyPasswordStrength, PolicyPasswordPersonalData, PolicyPasswordPwned, PolicyPasswordRotation, PolicySessionAlert, PolicySessionDuration, PolicySessionInvalidation, PolicySessionLimit, PolicyUserLimit, PolicyMembershipPrivacy, PolicyMfaFactors, PolicyDenyAliasedEmail, PolicyDenyDisposableEmail, PolicyDenyFreeEmail, PolicyDenyCorporateEmail, PolicyDenyRealtimeGuests, PolicyPasskey, PolicyAccountDevices, PolicyAiData]
+        Union[PolicyPasswordDictionary, PolicyPasswordHistory, PolicyPasswordStrength, PolicyPasswordPersonalData, PolicyPasswordPwned, PolicyPasswordRotation, PolicySessionAlert, PolicySessionDuration, PolicySessionInvalidation, PolicySessionLimit, PolicyUserLimit, PolicyMembershipPrivacy, PolicyMfaFactors, PolicyDenyAliasedEmail, PolicyDenyDisposableEmail, PolicyDenyFreeEmail, PolicyDenyCorporateEmail, PolicyDenyRealtimeGuests, PolicyPasskey, PolicyAccountDevices]
             API response as one of the typed response models
 
         Raises
@@ -7047,9 +6875,6 @@ class Project(Service):
 
         if response.get('$id') == 'account-devices':
             return self._parse_response(response, model=PolicyAccountDevices)
-
-        if response.get('$id') == 'ai-data':
-            return self._parse_response(response, model=PolicyAiData)
 
         raise AppwriteException('Unable to match response to any known model')
 

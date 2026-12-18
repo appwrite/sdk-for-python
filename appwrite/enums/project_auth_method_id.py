@@ -10,5 +10,4 @@ class ProjectAuthMethodId(Enum):
     JWT = "jwt"
     PHONE = "phone"
     PASSKEY = "passkey"
-    QR = "qr"
     LDAP = "ldap"

@@ -1274,43 +1274,6 @@ class ProjectServiceTest(unittest.TestCase):
         self.assertEqual(response.to_dict(), data)
 
     @requests_mock.Mocker()
-    def test_update_o_auth2_bird(self, m):
-        data = {
-            "$id": "github",
-            "enabled": True,
-            "clientId": "oac_01m7sv000000000000008r9qt6",
-            "clientSecret": "D6XGgt0000000000000000000000000000000l7JvQ8",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'PATCH',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.project.update_o_auth2_bird(
-            client_id='<CLIENT_ID>',
-            client_secret='<CLIENT_SECRET>',
-            enabled=False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/project/oauth2/bird',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'clientId': '<CLIENT_ID>',
-                'clientSecret': '<CLIENT_SECRET>',
-                'enabled': False,
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
     def test_update_o_auth2_bitbucket(self, m):
         data = {
             "$id": "github",
@@ -1416,46 +1379,6 @@ class ProjectServiceTest(unittest.TestCase):
             {
                 'clientId': '<CLIENT_ID>',
                 'clientSecret': '<CLIENT_SECRET>',
-                'enabled': False,
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_update_o_auth2_clerk(self, m):
-        data = {
-            "$id": "github",
-            "enabled": True,
-            "clientId": "0000000000000000",
-            "clientSecret": "00000000000000000000000000000000",
-            "endpoint": "clerk.example.com",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'PATCH',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.project.update_o_auth2_clerk(
-            client_id='<CLIENT_ID>',
-            client_secret='<CLIENT_SECRET>',
-            endpoint='<ENDPOINT>',
-            enabled=False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/project/oauth2/clerk',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'clientId': '<CLIENT_ID>',
-                'clientSecret': '<CLIENT_SECRET>',
-                'endpoint': '<ENDPOINT>',
                 'enabled': False,
             },
         )
@@ -1847,7 +1770,7 @@ class ProjectServiceTest(unittest.TestCase):
             "enabled": True,
             "applicationId": "d41ffe0000000000000000000000000000000000000000000000000000d5e252",
             "secret": "gloas-838cfa0000000000000000000000000000000000000000000000000000ecbb38",
-            "endpoint": "https://gitlab.com",
+            "endpoint": "https:\/\/gitlab.com",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -2200,7 +2123,7 @@ class ProjectServiceTest(unittest.TestCase):
             "$id": "github",
             "enabled": True,
             "clientId": "770000000000dv",
-            "primaryClientSecret": "WPL_AP1.2Bf0000000000000./HtlYw==",
+            "primaryClientSecret": "WPL_AP1.2Bf0000000000000.\/HtlYw==",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -2393,10 +2316,10 @@ class ProjectServiceTest(unittest.TestCase):
             "clientId": "qibI2x0000000000000000000000000006L2YFoG",
             "clientSecret": "Ah68ed000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003qpcHV",
             "prompt": [],
-            "wellKnownURL": "https://myoauth.com/.well-known/openid-configuration",
-            "authorizationURL": "https://myoauth.com/oauth2/authorize",
-            "tokenURL": "https://myoauth.com/oauth2/token",
-            "userInfoURL": "https://myoauth.com/oauth2/userinfo",
+            "wellKnownURL": "https:\/\/myoauth.com\/.well-known\/openid-configuration",
+            "authorizationURL": "https:\/\/myoauth.com\/oauth2\/authorize",
+            "tokenURL": "https:\/\/myoauth.com\/oauth2\/token",
+            "userInfoURL": "https:\/\/myoauth.com\/oauth2\/userinfo",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -2964,43 +2887,6 @@ class ProjectServiceTest(unittest.TestCase):
             {
                 'clientId': '<CLIENT_ID>',
                 'apiSecretKey': '<API_SECRET_KEY>',
-                'enabled': False,
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_update_o_auth2_supabase(self, m):
-        data = {
-            "$id": "github",
-            "enabled": True,
-            "clientId": "00000000-0000-0000-0000-000000000000",
-            "clientSecret": "00000000000000000000000000000000",
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'PATCH',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.project.update_o_auth2_supabase(
-            client_id='<CLIENT_ID>',
-            client_secret='<CLIENT_SECRET>',
-            enabled=False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/project/oauth2/supabase',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'clientId': '<CLIENT_ID>',
-                'clientSecret': '<CLIENT_SECRET>',
                 'enabled': False,
             },
         )

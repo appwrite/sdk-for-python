@@ -435,202 +435,10 @@ class AnalyticsServiceTest(unittest.TestCase):
         self.assertEqual(response, data)
 
     @requests_mock.Mocker()
-    def test_list_goals(self, m):
-        data = {
-            "total": 5.0,
-            "goals": [],
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.analytics.list_goals(
-            '<PROPERTY_ID>',
-            queries=[],
-            search='<SEARCH>',
-            total=False,
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/analytics/properties/<PROPERTY_ID>/goals',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(
-            sent,
-            {
-                'search': ['<SEARCH>'],
-                'total': ['false'],
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_create_goal(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "propertyId": "5e5ea5c16897e",
-            "name": "Signed up",
-            "type": "event",
-            "eventName": "signup",
-            "pagePath": "/pricing",
-            "queries": [],
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'POST',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.analytics.create_goal(
-            '<PROPERTY_ID>',
-            '<GOAL_ID>',
-            '<NAME>',
-            'event',
-            event_name='<EVENT_NAME>',
-            page_path='<PAGE_PATH>',
-            queries=[],
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/analytics/properties/<PROPERTY_ID>/goals',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'goalId': '<GOAL_ID>',
-                'name': '<NAME>',
-                'type': 'event',
-                'eventName': '<EVENT_NAME>',
-                'pagePath': '<PAGE_PATH>',
-                'queries': [],
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_get_goal(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "propertyId": "5e5ea5c16897e",
-            "name": "Signed up",
-            "type": "event",
-            "eventName": "signup",
-            "pagePath": "/pricing",
-            "queries": [],
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.analytics.get_goal(
-            '<PROPERTY_ID>',
-            '<GOAL_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/analytics/properties/<PROPERTY_ID>/goals/<GOAL_ID>',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(sent, {})
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_update_goal(self, m):
-        data = {
-            "$id": "5e5ea5c16897e",
-            "$createdAt": "2020-10-15T06:38:00.000+00:00",
-            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
-            "propertyId": "5e5ea5c16897e",
-            "name": "Signed up",
-            "type": "event",
-            "eventName": "signup",
-            "pagePath": "/pricing",
-            "queries": [],
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'PATCH',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.analytics.update_goal(
-            '<PROPERTY_ID>',
-            '<GOAL_ID>',
-            name='<NAME>',
-            type='event',
-            event_name='<EVENT_NAME>',
-            page_path='<PAGE_PATH>',
-            queries=[],
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/analytics/properties/<PROPERTY_ID>/goals/<GOAL_ID>',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(
-            sent,
-            {
-                'name': '<NAME>',
-                'type': 'event',
-                'eventName': '<EVENT_NAME>',
-                'pagePath': '<PAGE_PATH>',
-                'queries': [],
-            },
-        )
-        self.assertEqual(response.to_dict(), data)
-
-    @requests_mock.Mocker()
-    def test_delete_goal(self, m):
-        data = ''
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'DELETE',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.analytics.delete_goal(
-            '<PROPERTY_ID>',
-            '<GOAL_ID>',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/analytics/properties/<PROPERTY_ID>/goals/<GOAL_ID>',
-        )
-        sent = json.loads(request.body or '{}')
-        self.assertEqual(sent, {})
-        self.assertEqual(response, data)
-
-    @requests_mock.Mocker()
     def test_list_metrics(self, m):
         data = {
             "total": 30.0,
             "metrics": [],
-            "startAt": "2020-10-15T06:38:00.000+00:00",
-            "endAt": "2020-10-15T06:38:00.000+00:00",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -645,7 +453,6 @@ class AnalyticsServiceTest(unittest.TestCase):
             interval='1h',
             dimensions=[],
             prop_key='<PROP_KEY>',
-            goal_id='<GOAL_ID>',
             date_range='<DATE_RANGE>',
             start_at='2020-10-15T06:38:00.000+00:00',
             end_at='2020-10-15T06:38:00.000+00:00',
@@ -664,7 +471,6 @@ class AnalyticsServiceTest(unittest.TestCase):
             {
                 'interval': ['1h'],
                 'propKey': ['<PROP_KEY>'],
-                'goalId': ['<GOAL_ID>'],
                 'dateRange': ['<DATE_RANGE>'],
                 'startAt': ['2020-10-15T06:38:00.000+00:00'],
                 'endAt': ['2020-10-15T06:38:00.000+00:00'],

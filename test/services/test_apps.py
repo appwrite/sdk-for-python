@@ -56,17 +56,17 @@ class AppsServiceTest(unittest.TestCase):
             "$updatedAt": "2020-10-15T06:38:00.000+00:00",
             "name": "My Application",
             "description": "Connect your workspace to My Application.",
-            "clientUri": "https://example.com",
-            "logoUri": "https://example.com/logo.png",
-            "privacyPolicyUrl": "https://example.com/privacy",
-            "termsUrl": "https://example.com/terms",
+            "clientUri": "https:\/\/example.com",
+            "logoUri": "https:\/\/example.com\/logo.png",
+            "privacyPolicyUrl": "https:\/\/example.com\/privacy",
+            "termsUrl": "https:\/\/example.com\/terms",
             "contacts": [],
             "tagline": "Automate your workspace.",
             "tags": [],
             "labels": [],
             "images": [],
-            "supportUrl": "https://example.com/support",
-            "dataDeletionUrl": "https://example.com/data-deletion",
+            "supportUrl": "https:\/\/example.com\/support",
+            "dataDeletionUrl": "https:\/\/example.com\/data-deletion",
             "redirectUris": [],
             "postLogoutRedirectUris": [],
             "enabled": True,
@@ -75,8 +75,7 @@ class AppsServiceTest(unittest.TestCase):
             "teamId": "5e5ea5c16897e",
             "userId": "5e5ea5c16897e",
             "installationScopes": [],
-            "installationRedirectUrl": "https://example.com/setup",
-            "installs": 12.0,
+            "installationRedirectUrl": "https:\/\/example.com\/setup",
             "secrets": [],
         }
         headers = {'Content-Type': 'application/json'}
@@ -196,17 +195,17 @@ class AppsServiceTest(unittest.TestCase):
             "$updatedAt": "2020-10-15T06:38:00.000+00:00",
             "name": "My Application",
             "description": "Connect your workspace to My Application.",
-            "clientUri": "https://example.com",
-            "logoUri": "https://example.com/logo.png",
-            "privacyPolicyUrl": "https://example.com/privacy",
-            "termsUrl": "https://example.com/terms",
+            "clientUri": "https:\/\/example.com",
+            "logoUri": "https:\/\/example.com\/logo.png",
+            "privacyPolicyUrl": "https:\/\/example.com\/privacy",
+            "termsUrl": "https:\/\/example.com\/terms",
             "contacts": [],
             "tagline": "Automate your workspace.",
             "tags": [],
             "labels": [],
             "images": [],
-            "supportUrl": "https://example.com/support",
-            "dataDeletionUrl": "https://example.com/data-deletion",
+            "supportUrl": "https:\/\/example.com\/support",
+            "dataDeletionUrl": "https:\/\/example.com\/data-deletion",
             "redirectUris": [],
             "postLogoutRedirectUris": [],
             "enabled": True,
@@ -215,8 +214,7 @@ class AppsServiceTest(unittest.TestCase):
             "teamId": "5e5ea5c16897e",
             "userId": "5e5ea5c16897e",
             "installationScopes": [],
-            "installationRedirectUrl": "https://example.com/setup",
-            "installs": 12.0,
+            "installationRedirectUrl": "https:\/\/example.com\/setup",
             "secrets": [],
         }
         headers = {'Content-Type': 'application/json'}
@@ -247,17 +245,17 @@ class AppsServiceTest(unittest.TestCase):
             "$updatedAt": "2020-10-15T06:38:00.000+00:00",
             "name": "My Application",
             "description": "Connect your workspace to My Application.",
-            "clientUri": "https://example.com",
-            "logoUri": "https://example.com/logo.png",
-            "privacyPolicyUrl": "https://example.com/privacy",
-            "termsUrl": "https://example.com/terms",
+            "clientUri": "https:\/\/example.com",
+            "logoUri": "https:\/\/example.com\/logo.png",
+            "privacyPolicyUrl": "https:\/\/example.com\/privacy",
+            "termsUrl": "https:\/\/example.com\/terms",
             "contacts": [],
             "tagline": "Automate your workspace.",
             "tags": [],
             "labels": [],
             "images": [],
-            "supportUrl": "https://example.com/support",
-            "dataDeletionUrl": "https://example.com/data-deletion",
+            "supportUrl": "https:\/\/example.com\/support",
+            "dataDeletionUrl": "https:\/\/example.com\/data-deletion",
             "redirectUris": [],
             "postLogoutRedirectUris": [],
             "enabled": True,
@@ -266,8 +264,7 @@ class AppsServiceTest(unittest.TestCase):
             "teamId": "5e5ea5c16897e",
             "userId": "5e5ea5c16897e",
             "installationScopes": [],
-            "installationRedirectUrl": "https://example.com/setup",
-            "installs": 12.0,
+            "installationRedirectUrl": "https:\/\/example.com\/setup",
             "secrets": [],
         }
         headers = {'Content-Type': 'application/json'}
@@ -606,17 +603,17 @@ class AppsServiceTest(unittest.TestCase):
             "$updatedAt": "2020-10-15T06:38:00.000+00:00",
             "name": "My Application",
             "description": "Connect your workspace to My Application.",
-            "clientUri": "https://example.com",
-            "logoUri": "https://example.com/logo.png",
-            "privacyPolicyUrl": "https://example.com/privacy",
-            "termsUrl": "https://example.com/terms",
+            "clientUri": "https:\/\/example.com",
+            "logoUri": "https:\/\/example.com\/logo.png",
+            "privacyPolicyUrl": "https:\/\/example.com\/privacy",
+            "termsUrl": "https:\/\/example.com\/terms",
             "contacts": [],
             "tagline": "Automate your workspace.",
             "tags": [],
             "labels": [],
             "images": [],
-            "supportUrl": "https://example.com/support",
-            "dataDeletionUrl": "https://example.com/data-deletion",
+            "supportUrl": "https:\/\/example.com\/support",
+            "dataDeletionUrl": "https:\/\/example.com\/data-deletion",
             "redirectUris": [],
             "postLogoutRedirectUris": [],
             "enabled": True,
@@ -625,8 +622,7 @@ class AppsServiceTest(unittest.TestCase):
             "teamId": "5e5ea5c16897e",
             "userId": "5e5ea5c16897e",
             "installationScopes": [],
-            "installationRedirectUrl": "https://example.com/setup",
-            "installs": 12.0,
+            "installationRedirectUrl": "https:\/\/example.com\/setup",
             "secrets": [],
         }
         headers = {'Content-Type': 'application/json'}
@@ -785,17 +781,17 @@ class AppsServiceTest(unittest.TestCase):
             "$updatedAt": "2020-10-15T06:38:00.000+00:00",
             "name": "My Application",
             "description": "Connect your workspace to My Application.",
-            "clientUri": "https://example.com",
-            "logoUri": "https://example.com/logo.png",
-            "privacyPolicyUrl": "https://example.com/privacy",
-            "termsUrl": "https://example.com/terms",
+            "clientUri": "https:\/\/example.com",
+            "logoUri": "https:\/\/example.com\/logo.png",
+            "privacyPolicyUrl": "https:\/\/example.com\/privacy",
+            "termsUrl": "https:\/\/example.com\/terms",
             "contacts": [],
             "tagline": "Automate your workspace.",
             "tags": [],
             "labels": [],
             "images": [],
-            "supportUrl": "https://example.com/support",
-            "dataDeletionUrl": "https://example.com/data-deletion",
+            "supportUrl": "https:\/\/example.com\/support",
+            "dataDeletionUrl": "https:\/\/example.com\/data-deletion",
             "redirectUris": [],
             "postLogoutRedirectUris": [],
             "enabled": True,
@@ -804,8 +800,7 @@ class AppsServiceTest(unittest.TestCase):
             "teamId": "5e5ea5c16897e",
             "userId": "5e5ea5c16897e",
             "installationScopes": [],
-            "installationRedirectUrl": "https://example.com/setup",
-            "installs": 12.0,
+            "installationRedirectUrl": "https:\/\/example.com\/setup",
             "secrets": [],
         }
         headers = {'Content-Type': 'application/json'}
@@ -856,38 +851,3 @@ class AppsServiceTest(unittest.TestCase):
         sent = json.loads(request.body or '{}')
         self.assertEqual(sent, {})
         self.assertEqual(response, data)
-
-    @requests_mock.Mocker()
-    def test_get_usage(self, m):
-        data = {
-            "range": "30d",
-            "installationsTotal": 0.0,
-            "usersTotal": 0.0,
-            "installations": [],
-            "users": [],
-        }
-        headers = {'Content-Type': 'application/json'}
-        m.request(
-            'GET',
-            requests_mock.ANY,
-            text=json.dumps(data),
-            headers=headers,
-        )
-        response = self.apps.get_usage(
-            '<APP_ID>',
-            range='24h',
-        )
-        request = m.last_request
-        url = urlsplit(request.url)
-        self.assertEqual(
-            unquote(url.path),
-            '/v1/apps/<APP_ID>/usage',
-        )
-        sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(
-            sent,
-            {
-                'range': ['24h'],
-            },
-        )
-        self.assertEqual(response.to_dict(), data)

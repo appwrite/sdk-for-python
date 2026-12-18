@@ -28,4 +28,3 @@ class AnalyticsDimension(Enum):
     USERID = "userId"
     EVENTNAME = "eventName"
     PROPS = "props"
-    GOAL = "goal"

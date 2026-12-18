@@ -8,9 +8,6 @@ from ..enums.analytics_property_type import AnalyticsPropertyType
 from ..models.analytics_property import AnalyticsProperty
 from ..models.analytics_annotation_list import AnalyticsAnnotationList
 from ..models.analytics_annotation import AnalyticsAnnotation
-from ..models.analytics_goal_list import AnalyticsGoalList
-from ..enums.analytics_goal_type import AnalyticsGoalType
-from ..models.analytics_goal import AnalyticsGoal
 from ..enums.analytics_interval import AnalyticsInterval
 from ..enums.analytics_dimension import AnalyticsDimension
 from ..models.analytics_metric_list import AnalyticsMetricList
@@ -661,300 +658,6 @@ class Analytics(Service):
 
         return response
 
-    def list_goals(
-        self,
-        property_id: str,
-        queries: Optional[List[str]] = None,
-        search: Optional[str] = None,
-        total: Optional[bool] = None,
-    ) -> AnalyticsGoalList:
-        """
-        List the goals of an analytics property.
-
-        Parameters
-        ----------
-        property_id : str
-            Analytics property unique ID.
-        queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, type, eventName
-        search : Optional[str]
-            Search term to filter your list results. Matches the goal ID, name, event name and page path. Max length: 256 chars.
-        total : Optional[bool]
-            When set to false, the total count returned will be 0 and will not be calculated.
-        Returns
-        -------
-        AnalyticsGoalList
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/analytics/properties/{propertyId}/goals'
-        api_params = {}
-        if property_id is None or property_id == '':
-            raise AppwriteException('Missing required parameter: "property_id"')
-        api_path = api_path.replace('{propertyId}', self._encode_path(property_id))
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
-        if search is not None:
-            api_params['search'] = self._normalize_value(search)
-        if total is not None:
-            api_params['total'] = self._normalize_value(total)
-
-        response = self.client.call(
-            'get',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=AnalyticsGoalList)
-
-    def create_goal(
-        self,
-        property_id: str,
-        goal_id: str,
-        name: str,
-        type: AnalyticsGoalType,
-        event_name: Optional[str] = None,
-        page_path: Optional[str] = None,
-        queries: Optional[List[str]] = None,
-    ) -> AnalyticsGoal:
-        """
-        Create a goal on an analytics property. An `event` goal completes on a custom event name; a `page` goal completes on a view of a matching path, where `*` matches within one path segment and `**` across segments. Either can be narrowed with `props.<key>` queries.
-
-        Parameters
-        ----------
-        property_id : str
-            Analytics property unique ID.
-        goal_id : str
-            Unique ID. Choose a custom ID or generate a random ID with `ID.unique()`. Max length is 36 chars.
-        name : str
-            Goal name. Max length: 128 chars.
-        type : AnalyticsGoalType
-            Goal type: `event` matches a custom event name, `page` matches a page or screen path.
-        event_name : Optional[str]
-            Custom event name an `event` goal completes on. Max length: 64 chars.
-        page_path : Optional[str]
-            Path a `page` goal completes on, e.g. `/pricing` or `/blog/**`. Max length: 2048 chars.
-        queries : Optional[List[str]]
-            Up to 5 custom prop filters the completing event must also match, e.g. `equal("props.plan", ["pro"])`. Allowed methods: equal, notEqual, contains, startsWith, endsWith.
-        Returns
-        -------
-        AnalyticsGoal
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/analytics/properties/{propertyId}/goals'
-        api_params = {}
-        if property_id is None or property_id == '':
-            raise AppwriteException('Missing required parameter: "property_id"')
-        if goal_id is None:
-            raise AppwriteException('Missing required parameter: "goal_id"')
-        if name is None:
-            raise AppwriteException('Missing required parameter: "name"')
-        if type is None:
-            raise AppwriteException('Missing required parameter: "type"')
-        api_path = api_path.replace('{propertyId}', self._encode_path(property_id))
-        api_params['goalId'] = self._normalize_value(goal_id)
-        api_params['name'] = self._normalize_value(name)
-        api_params['type'] = self._normalize_value(type)
-        if event_name is not None:
-            api_params['eventName'] = self._normalize_value(event_name)
-        if page_path is not None:
-            api_params['pagePath'] = self._normalize_value(page_path)
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
-
-        response = self.client.call(
-            'post',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=AnalyticsGoal)
-
-    def get_goal(
-        self,
-        property_id: str,
-        goal_id: str,
-    ) -> AnalyticsGoal:
-        """
-        Get an analytics goal by its unique ID.
-
-        Parameters
-        ----------
-        property_id : str
-            Analytics property unique ID.
-        goal_id : str
-            Goal unique ID.
-        Returns
-        -------
-        AnalyticsGoal
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/analytics/properties/{propertyId}/goals/{goalId}'
-        api_params = {}
-        if property_id is None or property_id == '':
-            raise AppwriteException('Missing required parameter: "property_id"')
-        if goal_id is None or goal_id == '':
-            raise AppwriteException('Missing required parameter: "goal_id"')
-        api_path = api_path.replace('{propertyId}', self._encode_path(property_id))
-        api_path = api_path.replace('{goalId}', self._encode_path(goal_id))
-
-        response = self.client.call(
-            'get',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=AnalyticsGoal)
-
-    def update_goal(
-        self,
-        property_id: str,
-        goal_id: str,
-        name: Optional[str] = None,
-        type: Optional[AnalyticsGoalType] = None,
-        event_name: Optional[str] = None,
-        page_path: Optional[str] = None,
-        queries: Optional[List[str]] = None,
-    ) -> AnalyticsGoal:
-        """
-        Update an analytics goal. Only the attributes you pass are changed; omitted attributes keep their current value. Switching `type` also needs the matching `eventName` or `pagePath`, and an empty value for the other.
-
-        Parameters
-        ----------
-        property_id : str
-            Analytics property unique ID.
-        goal_id : str
-            Goal unique ID.
-        name : Optional[str]
-            Goal name. Max length: 128 chars.
-        type : Optional[AnalyticsGoalType]
-            Goal type: `event` matches a custom event name, `page` matches a page or screen path.
-        event_name : Optional[str]
-            Custom event name an `event` goal completes on. Max length: 64 chars.
-        page_path : Optional[str]
-            Path a `page` goal completes on, e.g. `/pricing` or `/blog/**`. Max length: 2048 chars.
-        queries : Optional[List[str]]
-            Up to 5 custom prop filters the completing event must also match. Pass an empty list to remove them.
-        Returns
-        -------
-        AnalyticsGoal
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/analytics/properties/{propertyId}/goals/{goalId}'
-        api_params = {}
-        if property_id is None or property_id == '':
-            raise AppwriteException('Missing required parameter: "property_id"')
-        if goal_id is None or goal_id == '':
-            raise AppwriteException('Missing required parameter: "goal_id"')
-        api_path = api_path.replace('{propertyId}', self._encode_path(property_id))
-        api_path = api_path.replace('{goalId}', self._encode_path(goal_id))
-        if name is not None:
-            api_params['name'] = self._normalize_value(name)
-        if type is not None:
-            api_params['type'] = self._normalize_value(type)
-        if event_name is not None:
-            api_params['eventName'] = self._normalize_value(event_name)
-        if page_path is not None:
-            api_params['pagePath'] = self._normalize_value(page_path)
-        if queries is not None:
-            api_params['queries'] = self._normalize_value(queries)
-
-        response = self.client.call(
-            'patch',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return self._parse_response(response, model=AnalyticsGoal)
-
-    def delete_goal(
-        self,
-        property_id: str,
-        goal_id: str,
-    ) -> Dict[str, Any]:
-        """
-        Delete an analytics goal. Its conversions are computed at read time, so no event data is removed.
-
-        Parameters
-        ----------
-        property_id : str
-            Analytics property unique ID.
-        goal_id : str
-            Goal unique ID.
-        Returns
-        -------
-        Dict[str, Any]
-            API response as a dictionary
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/analytics/properties/{propertyId}/goals/{goalId}'
-        api_params = {}
-        if property_id is None or property_id == '':
-            raise AppwriteException('Missing required parameter: "property_id"')
-        if goal_id is None or goal_id == '':
-            raise AppwriteException('Missing required parameter: "goal_id"')
-        api_path = api_path.replace('{propertyId}', self._encode_path(property_id))
-        api_path = api_path.replace('{goalId}', self._encode_path(goal_id))
-
-        response = self.client.call(
-            'delete',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return response
-
     def list_metrics(
         self,
         property_id: str,
@@ -962,7 +665,6 @@ class Analytics(Service):
         interval: Optional[AnalyticsInterval] = None,
         dimensions: Optional[List[AnalyticsDimension]] = None,
         prop_key: Optional[str] = None,
-        goal_id: Optional[str] = None,
         date_range: Optional[str] = None,
         start_at: Optional[str] = None,
         end_at: Optional[str] = None,
@@ -981,13 +683,7 @@ class Analytics(Service):
 
         `userId` and `users` cover identified traffic only: events sent with an API key's `userId`, or from a signed-in session on a property with `identifyUsers` on. A `userId` breakdown leaves out anonymous events; returned values are the project's user IDs.
 
-        Custom event props: `dimensions[]=props` ranks the prop keys seen in the window, and adding `propKey` ranks the values of that one key. `queries[]` filters on a prop's value with the `props.<key>` attribute, e.g. `Query.equal("props.plan", ["pro"])`.
-
-        Breakdown rows read from events carry `firstSeen` and `lastSeen`, the first and last event time for that value in the window. For a mobile app, `dimensions[]=props` with `propKey=appVersion` lists its releases with when each was first seen, and `Query.equal("props.appVersion", ["1.2.0", "1.3.0"])` narrows a series or breakdown to those versions.
-
-        **Totals include bots** (crawlers, AI agents, monitors). For human traffic only, filter with `Query.equal("trafficType", ["human"])`; break down by `trafficType`, `botCategory` or `botName` to analyse the bots.
-
-        Goals: pass `goalId` to add `conversions`, `conversionEvents` and `conversionRate` to every row; `visitors` stays the row's full population. `dimensions[]=goal` returns one row per goal, with `value` the goal name, `visitors` its converters and `events` its completions. `goalId` is not available with the `entryPage` and `exitPage` breakdowns yet.
+        Custom event props: `dimensions[]=props` ranks the prop keys seen in the window, and adding `propKey` ranks the values of that one key. `queries[]` filters on a prop's value with the `props.<key>` attribute, e.g. `equal("props.plan", ["pro"])`.
 
         Combining `dimensions[]` with `interval` is not supported yet. `queries[]` filters the underlying events using standard Utopia query syntax.
 
@@ -996,17 +692,15 @@ class Analytics(Service):
         property_id : str
             Analytics property unique ID.
         queries : Optional[List[str]]
-            Up to 10 filter queries in Utopia syntax. Allowed attributes: country, region, city, browser, browserVersion, operatingSystem, operatingSystemVersion, device, screenSize, referrerSource, channel, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, page, hostname, trafficType, botName, botCategory, userId, eventName, and `props.<key>` for a custom prop. page, userId, eventName and `props.<key>` are only accepted alongside `interval`, or with a breakdown on a dimension other than entryPage, exitPage. Allowed methods: equal, notEqual, contains, startsWith, endsWith. Example: `queries[]={"method":"equal","attribute":"country","values":["US"]}`, which the SDKs build with `Query.equal("country", ["US"])`.
+            Up to 10 filter queries in Utopia syntax. Allowed attributes: country, region, city, browser, browserVersion, operatingSystem, operatingSystemVersion, device, screenSize, referrerSource, channel, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, page, hostname, trafficType, botName, botCategory, userId, eventName, and `props.<key>` for a custom prop. page, userId, eventName and `props.<key>` are only accepted alongside `interval`, or with a breakdown on a dimension other than entryPage, exitPage. Allowed methods: equal, notEqual, contains, startsWith, endsWith. Example: `queries[]=equal("country", ["US"])`.
         interval : Optional[AnalyticsInterval]
             Time bucket size. Omit (null) for a flat aggregate over the whole window. Allowed: 1h, 1d, 1w, 1m.
         dimensions : Optional[List[AnalyticsDimension]]
-            Dimension to break the metrics down by. One at most for now; the parameter is a list so that cap can be raised without a breaking change. Allowed: country, region, city, browser, browserVersion, operatingSystem, operatingSystemVersion, device, screenSize, referrerSource, channel, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, page, hostname, entryPage, exitPage, trafficType, botName, botCategory, userId, eventName, props, goal.
+            Dimension to break the metrics down by. One at most for now; the parameter is a list so that cap can be raised without a breaking change. Allowed: country, region, city, browser, browserVersion, operatingSystem, operatingSystemVersion, device, screenSize, referrerSource, channel, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, page, hostname, entryPage, exitPage, trafficType, botName, botCategory, userId, eventName, props.
         prop_key : Optional[str]
             Custom prop key whose values to rank, with `dimensions[]=props`. Omit to rank the prop keys themselves.
-        goal_id : Optional[str]
-            Goal whose conversions to add to every row. Omit for no conversion columns.
         date_range : Optional[str]
-            Date range shorthand: `<N>h`, `<N>d`, `<N>w`, `<N>m` or `<N>mo` (calendar months), or `all` for everything the plan retains. Ignored when you pass `startAt`; with `endAt` alone, the range ends at `endAt`. The response echoes the window read in `startAt` and `endAt`.
+            Date range shorthand (e.g. 7d, 30d). Ignored for any bound you supply explicitly via startAt/endAt.
         start_at : Optional[str]
             Explicit window start in ISO 8601. Defaults to endAt minus dateRange.
         end_at : Optional[str]
@@ -1039,8 +733,6 @@ class Analytics(Service):
             api_params['dimensions'] = self._normalize_value(dimensions)
         if prop_key is not None:
             api_params['propKey'] = self._normalize_value(prop_key)
-        if goal_id is not None:
-            api_params['goalId'] = self._normalize_value(goal_id)
         if date_range is not None:
             api_params['dateRange'] = self._normalize_value(date_range)
         if start_at is not None:

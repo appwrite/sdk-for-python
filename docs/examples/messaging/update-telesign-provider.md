@@ -16,7 +16,7 @@ result: Provider = messaging.update_telesign_provider(
     enabled = False, # optional
     customer_id = '<CUSTOMER_ID>', # optional
     api_key = '<API_KEY>', # optional
-    xfrom = '<FROM>' # optional
+    from = '<FROM>' # optional
 )
 
 print(result.model_dump())

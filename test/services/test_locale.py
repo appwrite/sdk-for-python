@@ -60,7 +60,6 @@ class LocaleServiceTest(unittest.TestCase):
         )
         response = self.locale.list_codes(
             total=False,
-            queries=[],
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -92,7 +91,6 @@ class LocaleServiceTest(unittest.TestCase):
         )
         response = self.locale.list_continents(
             total=False,
-            queries=[],
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -124,7 +122,6 @@ class LocaleServiceTest(unittest.TestCase):
         )
         response = self.locale.list_countries(
             total=False,
-            queries=[],
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -156,7 +153,6 @@ class LocaleServiceTest(unittest.TestCase):
         )
         response = self.locale.list_countries_eu(
             total=False,
-            queries=[],
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -188,7 +184,6 @@ class LocaleServiceTest(unittest.TestCase):
         )
         response = self.locale.list_countries_phones(
             total=False,
-            queries=[],
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -220,7 +215,6 @@ class LocaleServiceTest(unittest.TestCase):
         )
         response = self.locale.list_currencies(
             total=False,
-            queries=[],
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -252,7 +246,6 @@ class LocaleServiceTest(unittest.TestCase):
         )
         response = self.locale.list_languages(
             total=False,
-            queries=[],
         )
         request = m.last_request
         url = urlsplit(request.url)

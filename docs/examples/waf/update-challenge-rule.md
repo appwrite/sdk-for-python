@@ -22,9 +22,6 @@ result: WafRuleChallenge = waf.update_challenge_rule(
     conditions = [], # optional
     difficulty = 1, # optional
     ttl = 900, # optional
-    password = 'password', # optional
-    attempts = 1, # optional
-    attempts_interval = 60, # optional
     schedule = {} # optional
 )
 

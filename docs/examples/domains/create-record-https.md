@@ -14,7 +14,7 @@ result: DnsRecord = domains.create_record_https(
     domain_id = '<DOMAIN_ID>',
     name = '',
     value = '<VALUE>',
-    ttl = 1, # optional
+    ttl = 1,
     comment = '<COMMENT>' # optional
 )
 
