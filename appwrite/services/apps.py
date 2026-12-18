@@ -14,6 +14,8 @@ from ..models.app_key import AppKey
 from ..models.app_secret_list import AppSecretList
 from ..models.app_secret_plaintext import AppSecretPlaintext
 from ..models.app_secret import AppSecret
+from ..enums.usage_range import UsageRange
+from ..models.usage_app import UsageApp
 
 
 class Apps(Service):
@@ -1170,3 +1172,48 @@ class Apps(Service):
         )
 
         return response
+
+    def get_usage(
+        self,
+        app_id: str,
+        range: Optional[UsageRange] = None,
+    ) -> UsageApp:
+        """
+        Get the installation and authorized-user history of an application you manage. Totals are the latest counts; each period carries the count at its end, and a period with no new sample repeats the one before it.
+
+        Parameters
+        ----------
+        app_id : str
+            Application unique ID.
+        range : Optional[UsageRange]
+            Date range.
+        Returns
+        -------
+        UsageApp
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/apps/{appId}/usage'
+        api_params = {}
+        if app_id is None or app_id == '':
+            raise AppwriteException('Missing required parameter: "app_id"')
+        api_path = api_path.replace('{appId}', self._encode_path(app_id))
+        if range is not None:
+            api_params['range'] = self._normalize_value(range)
+
+        response = self.client.call(
+            'get',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return self._parse_response(response, model=UsageApp)

@@ -242,10 +242,13 @@ class Waf(Service):
         conditions: Optional[List[str]] = None,
         difficulty: Optional[float] = None,
         ttl: Optional[float] = None,
+        password: Optional[str] = None,
+        attempts: Optional[float] = None,
+        attempts_interval: Optional[float] = None,
         schedule: Optional[Dict[str, Any]] = None,
     ) -> WafRuleChallenge:
         """
-        Create a challenge WAF rule. Use `difficulty` (1 easiest to 5 hardest) to tune the client-side proof-of-work cost, and `ttl` to control how long, in seconds, a visitor stays cleared after passing the challenge before being challenged again. Conditions can match request attributes including `ip` (plain IPs or CIDR blocks like `10.0.0.0/8`), `method`, `path`, `host`, `country`, `continent`, `headers.<name>`, `query.<key>`, `queryKeys`, `accept`, `acceptLanguage`, `cookie`, `userAgent`, `os`, `osVersion`, `browser`, and `browserVersion`. Conditions on `city` and `state` require the premium Geo DB addon.
+        Create a challenge WAF rule. Use `difficulty` (1 easiest to 5 hardest) to tune the client-side proof-of-work cost, and `ttl` to control how long, in seconds, a visitor stays cleared after passing the challenge before being challenged again. Set `challengeType` to `password` and pass `password` (8 to 256 characters) to ask visitors for a password instead. On a password challenge, `attempts` (1 to 100) sets how many wrong passwords one visitor (per IP) may try before waiting, and `attemptsInterval` (60 to 86400) sets the window, in seconds, those attempts are counted over. They default to 10 attempts per 300 seconds. Password challenges apply to sites and functions only, not the API. Only a hash of the password is stored, and responses never include it. Conditions can match request attributes including `ip` (plain IPs or CIDR blocks like `10.0.0.0/8`), `method`, `path`, `host`, `country`, `continent`, `headers.<name>`, `query.<key>`, `queryKeys`, `accept`, `acceptLanguage`, `cookie`, `userAgent`, `os`, `osVersion`, `browser`, and `browserVersion`. Conditions on `city` and `state` require the premium Geo DB addon.
 
         Parameters
         ----------
@@ -268,9 +271,15 @@ class Waf(Service):
         conditions : Optional[List[str]]
             Array of condition strings generated using the WAF Condition builder. Maximum of 100 conditions are allowed, each 4096 characters long.
         difficulty : Optional[float]
-            Challenge difficulty from 1 (easiest) to 5 (hardest). Higher values demand more client-side proof-of-work.
+            Challenge difficulty from 1 (easiest) to 5 (hardest). Higher values demand more client-side proof-of-work. Ignored for password challenges.
         ttl : Optional[float]
             How long, in seconds, a visitor stays cleared after passing the challenge before being challenged again.
+        password : Optional[str]
+            Password visitors enter to pass the challenge, 8 to 256 characters. Required when `challengeType` is `password`, and only accepted then. Only a hash is stored.
+        attempts : Optional[float]
+            How many wrong passwords one visitor (per IP) may try before waiting, from 1 to 100. Only accepted for password challenges; defaults to 10.
+        attempts_interval : Optional[float]
+            The window, in seconds, those attempts are counted over, from 60 to 86400. Only accepted for password challenges; defaults to 300.
         schedule : Optional[Dict[str, Any]]
             When the rule is active: mode, days, interval, anchor, startTime and endTime (HH:MM), and an optional IANA timezone (UTC by default). Leave out for always on; on update, leave out to keep the current schedule and pass an empty object to remove it.
         Returns
@@ -311,6 +320,12 @@ class Waf(Service):
             api_params['difficulty'] = self._normalize_value(difficulty)
         if ttl is not None:
             api_params['ttl'] = self._normalize_value(ttl)
+        if password is not None:
+            api_params['password'] = self._normalize_value(password)
+        if attempts is not None:
+            api_params['attempts'] = self._normalize_value(attempts)
+        if attempts_interval is not None:
+            api_params['attemptsInterval'] = self._normalize_value(attempts_interval)
         if schedule is not None:
             api_params['schedule'] = self._normalize_value(schedule)
 
@@ -340,10 +355,13 @@ class Waf(Service):
         conditions: Optional[List[str]] = None,
         difficulty: Optional[float] = None,
         ttl: Optional[float] = None,
+        password: Optional[str] = None,
+        attempts: Optional[float] = None,
+        attempts_interval: Optional[float] = None,
         schedule: Optional[Dict[str, Any]] = None,
     ) -> WafRuleChallenge:
         """
-        Update a challenge WAF rule. Use `difficulty` (1 easiest to 5 hardest) to tune the client-side proof-of-work cost, and `ttl` to control how long, in seconds, a visitor stays cleared after passing the challenge before being challenged again. Conditions can match request attributes including `ip` (plain IPs or CIDR blocks like `10.0.0.0/8`), `method`, `path`, `host`, `country`, `continent`, `headers.<name>`, `query.<key>`, `queryKeys`, `accept`, `acceptLanguage`, `cookie`, `userAgent`, `os`, `osVersion`, `browser`, and `browserVersion`. Conditions on `city` and `state` require the premium Geo DB addon.
+        Update a challenge WAF rule. Use `difficulty` (1 easiest to 5 hardest) to tune the client-side proof-of-work cost, and `ttl` to control how long, in seconds, a visitor stays cleared after passing the challenge before being challenged again. Set `challengeType` to `password` and pass `password` (8 to 256 characters) to ask visitors for a password instead. On a password challenge, leave `password` out to keep the current one or send a new one to replace it. `attempts` (1 to 100) sets how many wrong passwords one visitor (per IP) may try before waiting, and `attemptsInterval` (60 to 86400) sets the window, in seconds, those attempts are counted over. Leave them out to keep the current values; a rule switched to `password` without them gets 10 attempts per 300 seconds. Password challenges apply to sites and functions only, not the API. Only a hash of the password is stored, and responses never include it. Conditions can match request attributes including `ip` (plain IPs or CIDR blocks like `10.0.0.0/8`), `method`, `path`, `host`, `country`, `continent`, `headers.<name>`, `query.<key>`, `queryKeys`, `accept`, `acceptLanguage`, `cookie`, `userAgent`, `os`, `osVersion`, `browser`, and `browserVersion`. Conditions on `city` and `state` require the premium Geo DB addon.
 
         Parameters
         ----------
@@ -366,9 +384,15 @@ class Waf(Service):
         conditions : Optional[List[str]]
             Array of condition strings generated using the WAF Condition builder. Maximum of 100 conditions are allowed, each 4096 characters long.
         difficulty : Optional[float]
-            Challenge difficulty from 1 (easiest) to 5 (hardest). Higher values demand more client-side proof-of-work.
+            Challenge difficulty from 1 (easiest) to 5 (hardest). Higher values demand more client-side proof-of-work. Ignored for password challenges.
         ttl : Optional[float]
             How long, in seconds, a visitor stays cleared after passing the challenge before being challenged again.
+        password : Optional[str]
+            Password visitors enter to pass the challenge, 8 to 256 characters. Only accepted for password challenges. Leave out to keep the current password; required when switching to `password`. Only a hash is stored.
+        attempts : Optional[float]
+            How many wrong passwords one visitor (per IP) may try before waiting, from 1 to 100. Only accepted for password challenges. Leave out to keep the current value; switching to `password` without it uses 10.
+        attempts_interval : Optional[float]
+            The window, in seconds, those attempts are counted over, from 60 to 86400. Only accepted for password challenges. Leave out to keep the current value; switching to `password` without it uses 300.
         schedule : Optional[Dict[str, Any]]
             When the rule is active: mode, days, interval, anchor, startTime and endTime (HH:MM), and an optional IANA timezone (UTC by default). Leave out for always on; on update, leave out to keep the current schedule and pass an empty object to remove it.
         Returns
@@ -407,6 +431,12 @@ class Waf(Service):
             api_params['difficulty'] = self._normalize_value(difficulty)
         if ttl is not None:
             api_params['ttl'] = self._normalize_value(ttl)
+        if password is not None:
+            api_params['password'] = self._normalize_value(password)
+        if attempts is not None:
+            api_params['attempts'] = self._normalize_value(attempts)
+        if attempts_interval is not None:
+            api_params['attemptsInterval'] = self._normalize_value(attempts_interval)
         if schedule is not None:
             api_params['schedule'] = self._normalize_value(schedule)
 

@@ -500,7 +500,7 @@ class Databases(Service):
         name : Optional[str]
             Database name. Max length: 128 chars.
         enabled : Optional[bool]
-            Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled.
+            Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled. By default, the current setting is kept.
         description : Optional[str]
             Optional description for the database.
         Returns
@@ -4454,7 +4454,7 @@ class Databases(Service):
         collection_id : str
             Collection ID. You can create a new collection using the Database service [server integration](https://appwrite.io/docs/server/databases#databasesCreateCollection).
         queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long.
+            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed.
         transaction_id : Optional[str]
             Transaction ID to read uncommitted changes within the transaction.
         total : Optional[bool]
@@ -5020,7 +5020,8 @@ class Databases(Service):
     ) -> Index:
         """
         Creates an index on the attributes listed. Your index should include all the attributes you will query in a single request.
-        Attributes can be `key`, `fulltext`, `unique`, `spatial`, and `trigram`. `trigram` is only available on PostgreSQL and lets `contains`, `startsWith`, and `endsWith` queries on string attributes use an index.
+        Type can be `key`, `fulltext`, `unique`, `spatial`, or `trigram`. `trigram` is only available on PostgreSQL and lets `contains`, `startsWith`, and `endsWith` queries on string attributes use an index.
+        Relationship attributes can be indexed only on the side that stores the related ID on this collection: either side of a one-to-one, the parent side of a many-to-one, or the child side of a one-to-many. Many-to-many relationships, the parent side of a one-to-many, and the child side of a many-to-one store nothing on this collection and cannot be indexed.
 
         .. deprecated::1.8.0
             This API has been deprecated since 1.8.0. Please use `tablesDB.create_index` instead.

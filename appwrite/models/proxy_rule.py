@@ -4,6 +4,7 @@ from pydantic import Field, PrivateAttr, model_validator
 from .base_model import AppwriteModel
 from ..enums.proxy_rule_deployment_resource_type import ProxyRuleDeploymentResourceType
 from ..enums.proxy_rule_status import ProxyRuleStatus
+from .proxy_rule_record import ProxyRuleRecord
 from ..enums.proxy_rule_protocol import ProxyRuleProtocol
 
 
@@ -32,7 +33,7 @@ class ProxyRule(AppwriteModel):
     deploymentid : str
         ID of deployment. Used if type is &quot;deployment&quot;
     deploymentresourcetype : Optional[ProxyRuleDeploymentResourceType]
-        Type of deployment resource: function, site, or dedicatedDatabase.
+        Type of deployment resource: function, site, dedicatedDatabase, or sandbox.
     deploymentresourceid : str
         ID of deployment&#039;s resource (site or function ID). Used if type is &quot;deployment&quot;
     deploymentvcsproviderbranch : str
@@ -47,6 +48,8 @@ class ProxyRule(AppwriteModel):
         Certificate expiry date in ISO 8601 format. Empty when unknown or not checked yet.
     certificatestatus : str
         Certificate status, as last reported by the certificate provider. Possible values are &quot;pending&quot;, &quot;processing&quot;, &quot;issued&quot;, &quot;renewing&quot;, &quot;expiring&quot;, &quot;blocked&quot;, &quot;failed&quot;, or &quot;unknown&quot;. &quot;expiring&quot; means the certificate expires soon, or has already expired, and the provider has not renewed it yet, &quot;blocked&quot; means the provider waits on a DNS record from the domain owner, and &quot;failed&quot; means the provider stopped trying or the last issuance or renewal attempt failed. Empty until the certificate is next checked.
+    records : Optional[List[ProxyRuleRecord]]
+        DNS records the domain was last verified against, with what DNS returned for each. The CAA record, when listed, is required. CNAME, A and AAAA records are alternatives: the domain is verified when any one of them is. A TXT ownership record is listed once another project tried to add the domain: while it is required, the domain verifies only when the TXT record also resolves to this project. Empty until the domain is first checked.
     protocol : ProxyRuleProtocol
         Ingress protocol for the rule.
     """
@@ -71,6 +74,7 @@ class ProxyRule(AppwriteModel):
     renewat: str = Field(..., alias='renewAt')
     expireat: str = Field(..., alias='expireAt')
     certificatestatus: str = Field(..., alias='certificateStatus')
+    records: Optional[List[ProxyRuleRecord]] = Field(default=None, alias='records')
     protocol: ProxyRuleProtocol = Field(..., alias='protocol')
 
     @model_validator(mode='before')

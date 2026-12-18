@@ -27,7 +27,7 @@ class Bucket(AppwriteModel):
     enabled : bool
         Bucket enabled.
     maximumfilesize : float
-        Maximum file size supported.
+        Maximum file size supported in bytes. A value of 0 uses the server or plan limit.
     allowedfileextensions : List[Any]
         Allowed file extensions.
     compression : str

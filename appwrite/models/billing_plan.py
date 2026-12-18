@@ -37,6 +37,8 @@ class BillingPlan(AppwriteModel):
         Image Transformations
     screenshotsgenerated : float
         Screenshots generated
+    reviewcredits : float
+        Code review credits included per month
     members : Optional[float]
         Members
     webhooks : float
@@ -93,6 +95,8 @@ class BillingPlan(AppwriteModel):
         SMS authentications per month
     domains : float
         Custom domains
+    analyticsproperties : float
+        Analytics properties per project. 0 means unlimited.
     activitylogs : Optional[float]
         Activity log days
     usagelogs : float
@@ -105,6 +109,24 @@ class BillingPlan(AppwriteModel):
         Number of days of console inactivity before a project is paused. 0 means pausing is disabled.
     alertlimit : float
         Alert threshold percentage
+    monitors : float
+        Maximum usage monitors per project. 0 means unlimited.
+    probes : float
+        Maximum synthetic checks (HTTP, DNS, TCP and SMTP monitors) per organization. 0 means unlimited; checks past the included ones are billed through the probes addon.
+    monitorsallowprobes : bool
+        Does the plan allow synthetic checks (HTTP, DNS, TCP and SMTP monitors) or only usage and budget monitors.
+    alertinterval : float
+        Seconds between usage monitor evaluations.
+    probeinterval : float
+        Shortest seconds between two checks of a synthetic check. 0 means the plan sets no minimum.
+    escalations : float
+        Maximum escalations per organization. 0 means unlimited.
+    escalationsteps : float
+        Maximum steps per escalation. 0 means unlimited.
+    escalationrepeat : Optional[float]
+        Most times an escalation&#039;s steps run again. Null when the plan does not cap repeats.
+    alertretention : float
+        Days resolved alerts are kept. 0 means they are kept indefinitely.
     usage : Optional[UsageBillingPlan]
         Additional resources. Null when the plan does not support usage billing.
     addons : BillingPlanAddon
@@ -137,6 +159,8 @@ class BillingPlan(AppwriteModel):
         Does plan support credit
     supportsdedicateddatabases : bool
         Does plan support dedicated databases.
+    supportsai : bool
+        Does plan support the AI service.
     supportsdisposableemailvalidation : bool
         Does plan support blocking disposable email addresses.
     supportscanonicalemailvalidation : bool
@@ -187,6 +211,7 @@ class BillingPlan(AppwriteModel):
     storage: float = Field(..., alias='storage')
     imagetransformations: float = Field(..., alias='imageTransformations')
     screenshotsgenerated: float = Field(..., alias='screenshotsGenerated')
+    reviewcredits: float = Field(..., alias='reviewCredits')
     members: Optional[float] = Field(default=None, alias='members')
     webhooks: float = Field(..., alias='webhooks')
     wafrules: float = Field(..., alias='wafRules')
@@ -215,12 +240,22 @@ class BillingPlan(AppwriteModel):
     topics: float = Field(..., alias='topics')
     authphone: float = Field(..., alias='authPhone')
     domains: float = Field(..., alias='domains')
+    analyticsproperties: float = Field(..., alias='analyticsProperties')
     activitylogs: Optional[float] = Field(default=None, alias='activityLogs')
     usagelogs: float = Field(..., alias='usageLogs')
     usagelogsintervals: Optional[List[Any]] = Field(default=None, alias='usageLogsIntervals')
     usageaggregateonlymetrics: Optional[List[Any]] = Field(default=None, alias='usageAggregateOnlyMetrics')
     projectinactivitydays: float = Field(..., alias='projectInactivityDays')
     alertlimit: float = Field(..., alias='alertLimit')
+    monitors: float = Field(..., alias='monitors')
+    probes: float = Field(..., alias='probes')
+    monitorsallowprobes: bool = Field(..., alias='monitorsAllowProbes')
+    alertinterval: float = Field(..., alias='alertInterval')
+    probeinterval: float = Field(..., alias='probeInterval')
+    escalations: float = Field(..., alias='escalations')
+    escalationsteps: float = Field(..., alias='escalationSteps')
+    escalationrepeat: Optional[float] = Field(default=None, alias='escalationRepeat')
+    alertretention: float = Field(..., alias='alertRetention')
     usage: Optional[UsageBillingPlan] = Field(default=None, alias='usage')
     addons: BillingPlanAddon = Field(..., alias='addons')
     budgetcapenabled: bool = Field(..., alias='budgetCapEnabled')
@@ -237,6 +272,7 @@ class BillingPlan(AppwriteModel):
     supportsorganizationroles: bool = Field(..., alias='supportsOrganizationRoles')
     supportscredits: bool = Field(..., alias='supportsCredits')
     supportsdedicateddatabases: bool = Field(..., alias='supportsDedicatedDatabases')
+    supportsai: bool = Field(..., alias='supportsAI')
     supportsdisposableemailvalidation: bool = Field(..., alias='supportsDisposableEmailValidation')
     supportscanonicalemailvalidation: bool = Field(..., alias='supportsCanonicalEmailValidation')
     supportsfreeemailvalidation: bool = Field(..., alias='supportsFreeEmailValidation')
@@ -284,6 +320,8 @@ class BillingPlan(AppwriteModel):
             data['imageTransformations'] = 0
         if 'screenshotsGenerated' not in data and 'screenshotsgenerated' not in data:
             data['screenshotsGenerated'] = 0
+        if 'reviewCredits' not in data and 'reviewcredits' not in data:
+            data['reviewCredits'] = 0
         if 'webhooks' not in data:
             data['webhooks'] = 0
         if 'wafRules' not in data and 'wafrules' not in data:
@@ -332,12 +370,30 @@ class BillingPlan(AppwriteModel):
             data['authPhone'] = 0
         if 'domains' not in data:
             data['domains'] = 0
+        if 'analyticsProperties' not in data and 'analyticsproperties' not in data:
+            data['analyticsProperties'] = 0
         if 'usageLogs' not in data and 'usagelogs' not in data:
             data['usageLogs'] = 0
         if 'projectInactivityDays' not in data and 'projectinactivitydays' not in data:
             data['projectInactivityDays'] = 0
         if 'alertLimit' not in data and 'alertlimit' not in data:
             data['alertLimit'] = 80
+        if 'monitors' not in data:
+            data['monitors'] = 0
+        if 'probes' not in data:
+            data['probes'] = 0
+        if 'monitorsAllowProbes' not in data and 'monitorsallowprobes' not in data:
+            data['monitorsAllowProbes'] = True
+        if 'alertInterval' not in data and 'alertinterval' not in data:
+            data['alertInterval'] = 0
+        if 'probeInterval' not in data and 'probeinterval' not in data:
+            data['probeInterval'] = 0
+        if 'escalations' not in data:
+            data['escalations'] = 0
+        if 'escalationSteps' not in data and 'escalationsteps' not in data:
+            data['escalationSteps'] = 0
+        if 'alertRetention' not in data and 'alertretention' not in data:
+            data['alertRetention'] = 0
         if 'budgetCapEnabled' not in data and 'budgetcapenabled' not in data:
             data['budgetCapEnabled'] = False
         if 'customSmtp' not in data and 'customsmtp' not in data:
@@ -364,6 +420,8 @@ class BillingPlan(AppwriteModel):
             data['supportsCredits'] = False
         if 'supportsDedicatedDatabases' not in data and 'supportsdedicateddatabases' not in data:
             data['supportsDedicatedDatabases'] = False
+        if 'supportsAI' not in data and 'supportsai' not in data:
+            data['supportsAI'] = False
         if 'supportsDisposableEmailValidation' not in data and 'supportsdisposableemailvalidation' not in data:
             data['supportsDisposableEmailValidation'] = False
         if 'supportsCanonicalEmailValidation' not in data and 'supportscanonicalemailvalidation' not in data:

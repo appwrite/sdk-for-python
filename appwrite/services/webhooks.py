@@ -211,11 +211,11 @@ class Webhooks(Service):
         events : List[str]
             Events list. Maximum of 100 events are allowed.
         enabled : Optional[bool]
-            Enable or disable a webhook.
+            Enable or disable a webhook. By default, the current setting is kept.
         tls : Optional[bool]
-            Certificate verification, false for disabled or true for enabled.
+            Certificate verification, false for disabled or true for enabled. By default, the current setting is kept.
         auth_username : Optional[str]
-            Webhook HTTP user. Max length: 255 chars.
+            Webhook HTTP user. Max length: 255 chars. By default, the current user is kept.
         auth_password : Optional[str]
             Webhook HTTP password. Max length: 2048 chars. Omit to keep the current password; it is cleared when the URL changes or TLS verification is disabled.
         description : Optional[str]

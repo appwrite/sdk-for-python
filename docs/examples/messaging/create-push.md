@@ -31,7 +31,8 @@ result: Message = messaging.create_push(
     content_available = False, # optional
     critical = False, # optional
     priority = MessagePriority.NORMAL, # optional
-    channel_id = '<CHANNEL_ID>' # optional
+    channel_id = '<CHANNEL_ID>', # optional
+    mutable_content = False # optional
 )
 
 print(result.model_dump())

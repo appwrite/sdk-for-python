@@ -12,6 +12,8 @@ from ..enums.browser_theme import BrowserTheme
 from ..enums.timezone import Timezone
 from ..enums.browser_permission import BrowserPermission
 from ..enums.image_format import ImageFormat
+from ..input_file import InputFile
+from ..models.team import Team
 
 T = TypeVar('T')
 
@@ -425,16 +427,19 @@ class Avatars(Service):
     def update_photo(
         self,
         file: InputFile,
+        user_id: Optional[str] = None,
         on_progress=None,
         model_type: Type[T] = dict,
     ) -> Account[T]:
         """
-        Update the profile photo of the currently authenticated user. The uploaded image takes priority over every other photo source, including OAuth2 identity photos, Gravatar, and Libravatar. Updating an already customized photo replaces it. The image must be at most 5MB and is sent in a single request.
+        Update the profile photo of the currently authenticated user, or of the user passed as `userId`. Setting another user's photo needs the `users.write` scope, so only API keys and Console admins can pass `userId`. The uploaded image takes priority over every other photo source, including OAuth2 identity photos, Gravatar, and Libravatar. Updating an already customized photo replaces it. The image must be at most 5MB and is sent in a single request.
 
         Parameters
         ----------
         file : InputFile
             Binary image file of at most 5MB. Allowed file types are png, jpg, jpeg, and webp.
+        user_id : Optional[str]
+            User ID whose photo to change. Needs the `users.write` scope. Defaults to the currently authenticated user.
         on_progress : callable, optional
             Optional callback for upload progress
 
@@ -457,6 +462,8 @@ class Avatars(Service):
         if file is None:
             raise AppwriteException('Missing required parameter: "file"')
         api_params['file'] = self._normalize_value(file)
+        if user_id is not None:
+            api_params['userId'] = self._normalize_value(user_id)
 
         param_name = 'file'
 
@@ -480,9 +487,15 @@ class Avatars(Service):
 
     def delete_photo(
         self,
+        user_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Delete the profile photo of the currently authenticated user and store the built-in static placeholder in its place. The placeholder is the user's photo from then on, so it takes priority over every other photo source — OAuth2 identity photos, Gravatar, Libravatar, and initials — until a new photo is uploaded with avatars.updatePhoto.
+        Delete the profile photo of the currently authenticated user, or of the user passed as `userId`, and store the built-in static placeholder in its place. The placeholder is the user's photo from then on, so it takes priority over every other photo source — OAuth2 identity photos, Gravatar, Libravatar, and initials — until a new photo is uploaded with avatars.updatePhoto.
+
+        Parameters
+        ----------
+        user_id : Optional[str]
+            User ID whose photo to change. Needs the `users.write` scope. Defaults to the currently authenticated user.
         Returns
         -------
         Dict[str, Any]
@@ -496,6 +509,8 @@ class Avatars(Service):
 
         api_path = '/avatars/photo'
         api_params = {}
+        if user_id is not None:
+            api_params['userId'] = self._normalize_value(user_id)
 
         response = self.client.call(
             'delete',
@@ -700,6 +715,169 @@ class Avatars(Service):
             {
                 'X-Appwrite-Project': self.client.get_config('project'),
                 'accept': 'image/*',
+            },
+            api_params,
+        )
+
+        return response
+
+    def get_team_photo(
+        self,
+        team_id: str,
+        width: Optional[float] = None,
+        height: Optional[float] = None,
+        quality: Optional[float] = None,
+        output: Optional[str] = None,
+    ) -> bytes:
+        """
+        Returns the photo of a team: the uploaded photo (see avatars.updateTeamPhoto), else the initials of the team name, else a built-in static placeholder.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        width : Optional[float]
+            Output image width in pixels. Pass an integer between 0 and 2000. Defaults to 256.
+        height : Optional[float]
+            Output image height in pixels. Pass an integer between 0 and 2000. Defaults to 256.
+        quality : Optional[float]
+            Output image quality between 0 and 100. Defaults to 100.
+        output : Optional[str]
+            Output image format. Defaults to 'png'.
+        Returns
+        -------
+        bytes
+            Response as bytes
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/avatars/teams/{teamId}/photo'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        if width is not None:
+            api_params['width'] = self._normalize_value(width)
+        if height is not None:
+            api_params['height'] = self._normalize_value(height)
+        if quality is not None:
+            api_params['quality'] = self._normalize_value(quality)
+        if output is not None:
+            api_params['output'] = self._normalize_value(output)
+
+        response = self.client.call(
+            'get',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'accept': 'image/*',
+            },
+            api_params,
+        )
+
+        return response
+
+    def update_team_photo(
+        self,
+        team_id: str,
+        file: InputFile,
+        on_progress=None,
+        model_type: Type[T] = dict,
+    ) -> Team[T]:
+        """
+        Update the photo of a team. Updating an already customized photo replaces it. The image must be at most 5MB and is sent in a single request.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        file : InputFile
+            Binary image file of at most 5MB. Allowed file types are png, jpg, jpeg, and webp.
+        on_progress : callable, optional
+            Optional callback for upload progress
+
+        model_type : Type[T], optional
+            Pydantic model class for the user-defined data. Defaults to dict for backward compatibility.
+
+        Returns
+        -------
+        Team[T]
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/avatars/teams/{teamId}/photo'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if file is None:
+            raise AppwriteException('Missing required parameter: "file"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_params['file'] = self._normalize_value(file)
+
+        param_name = 'file'
+
+        upload_id = ''
+
+        response = self.client.chunked_upload(
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'content-type': 'multipart/form-data',
+                'accept': 'application/json',
+            },
+            api_params,
+            param_name,
+            on_progress,
+            upload_id,
+            method='put',
+        )
+
+        return Team.with_data(response, model_type)
+
+    def delete_team_photo(
+        self,
+        team_id: str,
+    ) -> Dict[str, Any]:
+        """
+        Delete the photo of a team and store the built-in static placeholder in its place. The placeholder is the team's photo from then on, so it takes priority over the initials of the team name until a new photo is uploaded with avatars.updateTeamPhoto.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        Returns
+        -------
+        Dict[str, Any]
+            API response as a dictionary
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/avatars/teams/{teamId}/photo'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+
+        response = self.client.call(
+            'delete',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'content-type': 'application/json',
+                'accept': 'application/json',
             },
             api_params,
         )

@@ -11,7 +11,8 @@ client.set_session('') # The user session to authenticate with
 locale = Locale(client)
 
 result: ContinentList = locale.list_continents(
-    total = False # optional
+    total = False, # optional
+    queries = [] # optional
 )
 
 print(result.model_dump())

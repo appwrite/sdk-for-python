@@ -15,8 +15,8 @@ result: DnsRecord = domains.update_record_mx(
     record_id = '<RECORD_ID>',
     name = '',
     value = '<VALUE>',
-    ttl = 1,
-    priority = 0,
+    ttl = 1, # optional
+    priority = 0, # optional
     comment = '<COMMENT>' # optional
 )
 

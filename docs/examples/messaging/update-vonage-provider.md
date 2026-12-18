@@ -16,7 +16,7 @@ result: Provider = messaging.update_vonage_provider(
     enabled = False, # optional
     api_key = '<API_KEY>', # optional
     api_secret = '<API_SECRET>', # optional
-    from = '<FROM>' # optional
+    xfrom = '<FROM>' # optional
 )
 
 print(result.model_dump())

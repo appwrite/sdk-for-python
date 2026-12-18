@@ -1,4 +1,5 @@
 import json
+from enum import Enum
 
 
 # Inherit from dict to allow for easy serialization
@@ -13,7 +14,11 @@ class Query:
             self.values = values if isinstance(values, list) else [values]
 
     def __str__(self):
-        return json.dumps(self.__dict__, separators=(",", ":"), default=lambda obj: obj.__dict__)
+        return json.dumps(
+            self.__dict__,
+            separators=(",", ":"),
+            default=lambda obj: obj.value if isinstance(obj, Enum) else obj.__dict__,
+        )
 
     @staticmethod
     def equal(attribute, value):
@@ -417,10 +422,10 @@ class Query:
 
     @staticmethod
     def page(page, per_page=25):
-        if page < 1:
-            raise ValueError(f'Page must be >= 1, got {page}')
-        if per_page < 1:
-            raise ValueError(f'Per page must be >= 1, got {per_page}')
+        if isinstance(page, bool) or not isinstance(page, int) or page < 1:
+            raise ValueError(f'Page must be an integer >= 1, got {page}')
+        if isinstance(per_page, bool) or not isinstance(per_page, int) or per_page < 1:
+            raise ValueError(f'Per page must be an integer >= 1, got {per_page}')
 
         return [
             Query.limit(per_page),

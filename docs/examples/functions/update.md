@@ -40,6 +40,7 @@ result: Function = functions.update(
     provider_comments = False, # optional
     provider_deployments = False, # optional
     provider_statuses = False, # optional
+    framework = None, # optional
     email_enabled = False # optional
 )
 

@@ -61,6 +61,8 @@ class App(AppwriteModel):
         Scopes the application requests when installed on a team. Organization-level and project-level scopes only.
     installationredirecturl : str
         URL users are redirected to after creating or updating an installation of this application. Empty for no redirect.
+    installs : float
+        Number of teams that have installed this application plus users that have authorized it.
     secrets : List[AppSecret]
         List of application secrets.
     """
@@ -90,6 +92,7 @@ class App(AppwriteModel):
     userid: str = Field(..., alias='userId')
     installationscopes: List[Any] = Field(..., alias='installationScopes')
     installationredirecturl: str = Field(..., alias='installationRedirectUrl')
+    installs: float = Field(..., alias='installs')
     secrets: List[AppSecret] = Field(..., alias='secrets')
 
     @model_validator(mode='before')
@@ -149,6 +152,8 @@ class App(AppwriteModel):
             data['installationScopes'] = []
         if 'installationRedirectUrl' not in data and 'installationredirecturl' not in data:
             data['installationRedirectUrl'] = ''
+        if 'installs' not in data:
+            data['installs'] = 0
         if 'secrets' not in data:
             data['secrets'] = []
         return data

@@ -8,9 +8,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
 from urllib.parse import quote
 from .input_file import InputFile
+from .event_stream import EventStream
 from .exception import AppwriteException
 from .encoders.value_class_encoder import ValueClassEncoder
 from .query import Query
+from .stream_event import StreamEvent
 
 
 class Client:
@@ -20,12 +22,12 @@ class Client:
         self._endpoint = 'https://cloud.appwrite.io/v1'
         self._global_headers = {
             'content-type': '',
-            'user-agent': f'AppwritePythonSDK/29.0.0 ({platform.uname().system}; {platform.uname().version}; {platform.uname().machine})',
+            'user-agent': f'AppwritePythonSDK/30.0.0 ({platform.uname().system}; {platform.uname().version}; {platform.uname().machine})',
             'x-sdk-name': 'Python',
             'x-sdk-platform': 'server',
             'x-sdk-language': 'python',
-            'x-sdk-version': '29.0.0',
-            'X-Appwrite-Response-Format': '2.7.2',
+            'x-sdk-version': '30.0.0',
+            'X-Appwrite-Response-Format': '2.8.1',
         }
         self._config = {}
 
@@ -110,6 +112,13 @@ class Client:
         self._config['forwardeduseragent'] = value
         return self
 
+    def set_forwarded_ip(self, value):
+        """The IP address of the client that made the request"""
+
+        self._global_headers['x-forwarded-ip'] = value
+        self._config['forwardedip'] = value
+        return self
+
     def set_cookie(self, value):
         """The user cookie to authenticate with. Used by SDKs that forward an incoming Cookie header in server-side runtimes."""
 
@@ -138,7 +147,7 @@ class Client:
         self._config['impersonateuserphone'] = value
         return self
 
-    def call(self, method, path='', headers=None, params=None, response_type='json'):
+    def _send(self, method, path='', headers=None, params=None, stream=False):
         if headers is None:
             headers = {}
 
@@ -178,19 +187,23 @@ class Client:
                 headers['content-type'] = f'multipart/form-data; boundary={boundary}'
                 data = f'--{boundary}--\r\n'
 
+        return requests.request(  # call method dynamically https://stackoverflow.com/a/4246075/2299554
+            method=method,
+            url=self._endpoint + path,
+            params=self.flatten(params, stringify=stringify),
+            data=data,
+            files=files,
+            headers=headers,
+            verify=(not self._self_signed),
+            # A redirect would carry the API key to wherever it points, possibly another host.
+            allow_redirects=False,
+            stream=stream,
+        )
+
+    def call(self, method, path='', headers=None, params=None, response_type='json'):
         response = None
         try:
-            response = requests.request(  # call method dynamically https://stackoverflow.com/a/4246075/2299554
-                method=method,
-                url=self._endpoint + path,
-                params=self.flatten(params, stringify=stringify),
-                data=data,
-                files=files,
-                headers=headers,
-                verify=(not self._self_signed),
-                # A redirect would carry the API key to wherever it points, possibly another host.
-                allow_redirects=False,
-            )
+            response = self._send(method, path, headers, params)
 
             response.raise_for_status()
 
@@ -230,6 +243,85 @@ class Client:
                     raise AppwriteException(response.text, response.status_code, None, response.text)
             else:
                 raise AppwriteException(e)
+
+    def stream(self, method, path='', headers=None, params=None):
+        """
+        Call an endpoint that answers with server-sent events. The request is sent when the first event is read.
+        """
+        return EventStream(lambda stream: self._read_events(stream, method, path, headers, params))
+
+    def _read_events(self, stream, method, path, headers, params):
+        response = None
+        try:
+            response = self._send(method, path, headers, params, stream=True)
+            stream._response = response
+
+            if 300 <= response.status_code < 400:
+                message = f"Redirect to {response.headers.get('Location', '')} not followed"
+                raise AppwriteException(message, response.status_code, None, response.text)
+
+            if response.status_code >= 400:
+                raise self._stream_error(response.text, response.status_code)
+
+            buffer = b''
+            name = ''
+            data = []
+            for chunk in response.iter_content(chunk_size=None):
+                if stream.closed:
+                    return
+
+                buffer += chunk
+                *lines, buffer = buffer.split(b'\n')
+
+                for line in lines:
+                    line = line.removesuffix(b'\r').decode('utf-8', errors='replace')
+
+                    if line == '':
+                        # A blank line ends the event; one without data is skipped.
+                        if data:
+                            text = '\n'.join(data)
+                            if name == 'error':
+                                raise self._stream_error(text)
+                            yield StreamEvent(name or 'message', self._stream_data(text))
+                        name = ''
+                        data = []
+                        continue
+
+                    # A line that starts with a colon is a comment, sent to keep the connection open.
+                    if line.startswith(':'):
+                        continue
+
+                    field, _, value = line.partition(':')
+                    value = value.removeprefix(' ')
+
+                    if field == 'event':
+                        name = value
+                    elif field == 'data':
+                        data.append(value)
+        except requests.RequestException as e:
+            if stream.closed:
+                return
+
+            raise AppwriteException(e)
+        finally:
+            if response is not None:
+                response.close()
+
+    def _stream_data(self, text):
+        try:
+            return json.loads(text)
+        except ValueError:
+            return text
+
+    def _stream_error(self, text, status=0):
+        data = self._stream_data(text)
+        if not isinstance(data, dict):
+            return AppwriteException(text, status, None, text)
+
+        message = data.get('message', text)
+        code = status or data.get('code', 0)
+
+        return AppwriteException(message, code, data.get('type'), text)
 
     def chunked_upload(
         self,

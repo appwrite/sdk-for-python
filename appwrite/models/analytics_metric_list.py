@@ -15,10 +15,16 @@ class AnalyticsMetricList(AppwriteModel):
         Total number of metric rows returned.
     metrics : List[AnalyticsMetric]
         Metric rows: one per time bucket, one per dimension value, or a single row for the flat aggregate.
+    startat : str
+        Start of the window read, in ISO 8601. Later than requested when the range reached past the plan&#039;s data retention.
+    endat : str
+        End of the window read, in ISO 8601.
     """
 
     total: float = Field(..., alias='total')
     metrics: List[AnalyticsMetric] = Field(..., alias='metrics')
+    startat: str = Field(..., alias='startAt')
+    endat: str = Field(..., alias='endAt')
 
     @model_validator(mode='before')
     @classmethod
@@ -31,4 +37,8 @@ class AnalyticsMetricList(AppwriteModel):
             data['total'] = 0
         if 'metrics' not in data:
             data['metrics'] = []
+        if 'startAt' not in data and 'startat' not in data:
+            data['startAt'] = ''
+        if 'endAt' not in data and 'endat' not in data:
+            data['endAt'] = ''
         return data

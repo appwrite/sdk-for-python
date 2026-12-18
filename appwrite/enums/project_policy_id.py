@@ -22,3 +22,4 @@ class ProjectPolicyId(Enum):
     DENY_REALTIME_GUESTS = "deny-realtime-guests"
     PASSKEY = "passkey"
     ACCOUNT_DEVICES = "account-devices"
+    AI_DATA = "ai-data"

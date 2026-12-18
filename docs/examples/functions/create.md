@@ -39,7 +39,8 @@ result: Function = functions.create(
     description = '<DESCRIPTION>', # optional
     provider_comments = False, # optional
     provider_deployments = False, # optional
-    provider_statuses = False # optional
+    provider_statuses = False, # optional
+    framework = None # optional
 )
 
 print(result.model_dump())

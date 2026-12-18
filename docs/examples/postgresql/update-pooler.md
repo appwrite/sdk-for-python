@@ -15,11 +15,7 @@ result: DedicatedDatabasePooler = postgresql.update_pooler(
     mode = 'transaction', # optional
     max_connections = 10, # optional
     default_pool_size = 1, # optional
-    read_write_splitting = False, # optional
-    pooler_cpu_request = '<POOLER_CPU_REQUEST>', # optional
-    pooler_cpu_limit = '<POOLER_CPU_LIMIT>', # optional
-    pooler_memory_request = '<POOLER_MEMORY_REQUEST>', # optional
-    pooler_memory_limit = '<POOLER_MEMORY_LIMIT>' # optional
+    read_write_splitting = False # optional
 )
 
 print(result.model_dump())

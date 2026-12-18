@@ -225,6 +225,7 @@ class MessagingServiceTest(unittest.TestCase):
             critical=False,
             priority='normal',
             channel_id='<CHANNEL_ID>',
+            mutable_content=False,
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -256,6 +257,7 @@ class MessagingServiceTest(unittest.TestCase):
                 'critical': False,
                 'priority': 'normal',
                 'channelId': '<CHANNEL_ID>',
+                'mutableContent': False,
             },
         )
         self.assertEqual(response.to_dict(), data)
@@ -302,6 +304,7 @@ class MessagingServiceTest(unittest.TestCase):
             critical=False,
             priority='normal',
             channel_id='<CHANNEL_ID>',
+            mutable_content=False,
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -332,6 +335,7 @@ class MessagingServiceTest(unittest.TestCase):
                 'critical': False,
                 'priority': 'normal',
                 'channelId': '<CHANNEL_ID>',
+                'mutableContent': False,
             },
         )
         self.assertEqual(response.to_dict(), data)
@@ -2165,6 +2169,95 @@ class MessagingServiceTest(unittest.TestCase):
                 'customerId': '<CUSTOMER_ID>',
                 'apiKey': '<API_KEY>',
                 'from': '<FROM>',
+            },
+        )
+        self.assertEqual(response.to_dict(), data)
+
+    @requests_mock.Mocker()
+    def test_create_telnyx_provider(self, m):
+        data = {
+            "$id": "5e5ea5c16897e",
+            "$createdAt": "2020-10-15T06:38:00.000+00:00",
+            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
+            "name": "Mailgun",
+            "provider": "mailgun",
+            "enabled": True,
+            "type": "sms",
+            "credentials": {},
+        }
+        headers = {'Content-Type': 'application/json'}
+        m.request(
+            'POST',
+            requests_mock.ANY,
+            text=json.dumps(data),
+            headers=headers,
+        )
+        response = self.messaging.create_telnyx_provider(
+            '<PROVIDER_ID>',
+            '<NAME>',
+            xfrom='+12065550100',
+            api_key='<API_KEY>',
+            enabled=False,
+        )
+        request = m.last_request
+        url = urlsplit(request.url)
+        self.assertEqual(
+            unquote(url.path),
+            '/v1/messaging/providers/telnyx',
+        )
+        sent = json.loads(request.body or '{}')
+        self.assertEqual(
+            sent,
+            {
+                'providerId': '<PROVIDER_ID>',
+                'name': '<NAME>',
+                'from': '+12065550100',
+                'apiKey': '<API_KEY>',
+                'enabled': False,
+            },
+        )
+        self.assertEqual(response.to_dict(), data)
+
+    @requests_mock.Mocker()
+    def test_update_telnyx_provider(self, m):
+        data = {
+            "$id": "5e5ea5c16897e",
+            "$createdAt": "2020-10-15T06:38:00.000+00:00",
+            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
+            "name": "Mailgun",
+            "provider": "mailgun",
+            "enabled": True,
+            "type": "sms",
+            "credentials": {},
+        }
+        headers = {'Content-Type': 'application/json'}
+        m.request(
+            'PATCH',
+            requests_mock.ANY,
+            text=json.dumps(data),
+            headers=headers,
+        )
+        response = self.messaging.update_telnyx_provider(
+            '<PROVIDER_ID>',
+            name='<NAME>',
+            enabled=False,
+            api_key='<API_KEY>',
+            xfrom='+12065550100',
+        )
+        request = m.last_request
+        url = urlsplit(request.url)
+        self.assertEqual(
+            unquote(url.path),
+            '/v1/messaging/providers/telnyx/<PROVIDER_ID>',
+        )
+        sent = json.loads(request.body or '{}')
+        self.assertEqual(
+            sent,
+            {
+                'name': '<NAME>',
+                'enabled': False,
+                'apiKey': '<API_KEY>',
+                'from': '+12065550100',
             },
         )
         self.assertEqual(response.to_dict(), data)

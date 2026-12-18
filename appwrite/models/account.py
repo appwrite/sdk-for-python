@@ -4,6 +4,7 @@ from pydantic import Field, PrivateAttr, model_validator
 from .base_model import AppwriteModel
 from .preferences import Preferences
 from .target import Target
+from .payment_method import PaymentMethod
 
 T = TypeVar('T')
 
@@ -62,6 +63,10 @@ class Account(AppwriteModel, Generic[T]):
         Whether the user can impersonate other users.
     impersonatoruserid : Optional[str]
         ID of the original actor performing the impersonation. Present only when the current request is impersonating another user. Internal audit logs attribute the action to this user, while the impersonated target is recorded only in internal audit payload data.
+    paymentmethod : Optional[str]
+        Default Payment method
+    paymentmethods : Optional[List[PaymentMethod]]
+        Payment methods
     """
 
     id: str = Field(..., alias='$id')
@@ -88,6 +93,8 @@ class Account(AppwriteModel, Generic[T]):
     accessedat: str = Field(..., alias='accessedAt')
     impersonator: Optional[bool] = Field(default=None, alias='impersonator')
     impersonatoruserid: Optional[str] = Field(default=None, alias='impersonatorUserId')
+    paymentmethod: Optional[str] = Field(default=None, alias='paymentMethod')
+    paymentmethods: Optional[List[PaymentMethod]] = Field(default=None, alias='paymentMethods')
 
     @model_validator(mode='before')
     @classmethod

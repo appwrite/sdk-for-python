@@ -35,6 +35,8 @@ class Organization(AppwriteModel, Generic[T]):
         Organization roles whose confirmed members are emailed when a budget alert fires.
     budgetcritical : List[Any]
         Budget alert percentages whose push notifications are critical.
+    reviewcreditsoverage : bool
+        Whether code reviews keep running past the included review credits and bill the extra. When false, reviews stop at the allowance and no extra credits are billed.
     billingplan : str
         Organization&#039;s billing plan ID.
     billingplanid : str
@@ -87,6 +89,8 @@ class Organization(AppwriteModel, Generic[T]):
         Tax Id
     markedfordeletion : bool
         Marked for deletion
+    ssorequired : bool
+        Whether members on the organization&#039;s verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.
     platform : str
         Product with which the organization is associated (appwrite or imagine)
     projects : List[Any]
@@ -103,6 +107,7 @@ class Organization(AppwriteModel, Generic[T]):
     budgetalerts: List[Any] = Field(..., alias='budgetAlerts')
     budgetnotify: List[Any] = Field(..., alias='budgetNotify')
     budgetcritical: List[Any] = Field(..., alias='budgetCritical')
+    reviewcreditsoverage: bool = Field(..., alias='reviewCreditsOverage')
     billingplan: str = Field(..., alias='billingPlan')
     billingplanid: str = Field(..., alias='billingPlanId')
     billingplandetails: BillingPlan = Field(..., alias='billingPlanDetails')
@@ -129,6 +134,7 @@ class Organization(AppwriteModel, Generic[T]):
     billingplandowngrade: Optional[str] = Field(default=None, alias='billingPlanDowngrade')
     billingtaxid: Optional[str] = Field(default=None, alias='billingTaxId')
     markedfordeletion: bool = Field(..., alias='markedForDeletion')
+    ssorequired: bool = Field(..., alias='ssoRequired')
     platform: str = Field(..., alias='platform')
     projects: List[Any] = Field(..., alias='projects')
 
@@ -155,6 +161,8 @@ class Organization(AppwriteModel, Generic[T]):
             data['budgetNotify'] = ['owner', 'billing']
         if 'budgetCritical' not in data and 'budgetcritical' not in data:
             data['budgetCritical'] = []
+        if 'reviewCreditsOverage' not in data and 'reviewcreditsoverage' not in data:
+            data['reviewCreditsOverage'] = True
         if 'billingPlan' not in data and 'billingplan' not in data:
             data['billingPlan'] = 'tier-0'
         if 'billingPlanId' not in data and 'billingplanid' not in data:
@@ -165,6 +173,8 @@ class Organization(AppwriteModel, Generic[T]):
             data['status'] = 'draft'
         if 'markedForDeletion' not in data and 'markedfordeletion' not in data:
             data['markedForDeletion'] = False
+        if 'ssoRequired' not in data and 'ssorequired' not in data:
+            data['ssoRequired'] = False
         if 'platform' not in data:
             data['platform'] = 'appwrite'
         if 'projects' not in data:

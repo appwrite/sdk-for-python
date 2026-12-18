@@ -100,7 +100,7 @@ class Postgresql(Service):
         name : str
             Database display name. Max length: 128 chars.
         version : Optional[str]
-            Database engine version. Defaults to latest for selected engine.
+            Database engine version. Omit to use the recommended default version for the selected engine, which may be lower than the latest supported version.
         specification : Optional[str]
             Specification identifier. Drives the allocated CPU, memory, storage, storage class, and connection ceiling.
         replicas : Optional[float]
@@ -1654,10 +1654,6 @@ class Postgresql(Service):
         max_connections: Optional[float] = None,
         default_pool_size: Optional[float] = None,
         read_write_splitting: Optional[bool] = None,
-        pooler_cpu_request: Optional[str] = None,
-        pooler_cpu_limit: Optional[str] = None,
-        pooler_memory_request: Optional[str] = None,
-        pooler_memory_limit: Optional[str] = None,
     ) -> DedicatedDatabasePooler:
         """
         Update the connection pooler configuration for a dedicated database. Configure pool mode, max connections, and pool sizes.
@@ -1674,14 +1670,6 @@ class Postgresql(Service):
             Default pool size per user.
         read_write_splitting : Optional[bool]
             Route SELECTs to HA replicas, writes and locked reads to the primary. Off by default, and only takes effect while HA is enabled. Replication is asynchronous, so a read issued immediately after a write may not observe it.
-        pooler_cpu_request : Optional[str]
-            Pooler sidecar CPU request override (Kubernetes quantity, e.g. "250m" or "1"). Leave null for the proportional default (5% of DB CPU, floor 100m).
-        pooler_cpu_limit : Optional[str]
-            Pooler sidecar CPU limit override (Kubernetes quantity, e.g. "500m" or "1"). Leave null for the proportional default (10% of DB CPU, floor 200m). Changing this field rolls the database pod.
-        pooler_memory_request : Optional[str]
-            Pooler sidecar memory request override (Kubernetes quantity, e.g. "128Mi" or "1Gi"). Leave null for the proportional default (7.5% of DB memory, floor 64Mi).
-        pooler_memory_limit : Optional[str]
-            Pooler sidecar memory limit override (Kubernetes quantity, e.g. "256Mi" or "1Gi"). Leave null for the proportional default (15% of DB memory, floor 128Mi). Changing this field rolls the database pod.
         Returns
         -------
         DedicatedDatabasePooler
@@ -1706,14 +1694,6 @@ class Postgresql(Service):
             api_params['defaultPoolSize'] = self._normalize_value(default_pool_size)
         if read_write_splitting is not None:
             api_params['readWriteSplitting'] = self._normalize_value(read_write_splitting)
-        if pooler_cpu_request is not None:
-            api_params['poolerCpuRequest'] = self._normalize_value(pooler_cpu_request)
-        if pooler_cpu_limit is not None:
-            api_params['poolerCpuLimit'] = self._normalize_value(pooler_cpu_limit)
-        if pooler_memory_request is not None:
-            api_params['poolerMemoryRequest'] = self._normalize_value(pooler_memory_request)
-        if pooler_memory_limit is not None:
-            api_params['poolerMemoryLimit'] = self._normalize_value(pooler_memory_limit)
 
         response = self.client.call(
             'patch',

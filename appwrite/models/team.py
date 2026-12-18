@@ -25,6 +25,8 @@ class Team(AppwriteModel, Generic[T]):
         Total number of team members.
     prefs : Preferences[T]
         Team preferences as a key-value object
+    ssorequired : bool
+        Whether members on the team&#039;s verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.
     """
 
     id: str = Field(..., alias='$id')
@@ -33,6 +35,7 @@ class Team(AppwriteModel, Generic[T]):
     name: str = Field(..., alias='name')
     total: float = Field(..., alias='total')
     prefs: Preferences[T] = Field(..., alias='prefs')
+    ssorequired: bool = Field(..., alias='ssoRequired')
 
     @model_validator(mode='before')
     @classmethod
@@ -51,6 +54,8 @@ class Team(AppwriteModel, Generic[T]):
             data['name'] = ''
         if 'total' not in data:
             data['total'] = 0
+        if 'ssoRequired' not in data and 'ssorequired' not in data:
+            data['ssoRequired'] = False
         return data
 
     @classmethod

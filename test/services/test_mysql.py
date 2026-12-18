@@ -62,7 +62,7 @@ class MysqlServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",
@@ -186,7 +186,7 @@ class MysqlServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",
@@ -255,7 +255,7 @@ class MysqlServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",
@@ -647,8 +647,8 @@ class MysqlServiceTest(unittest.TestCase):
             "provider": "s3",
             "bucket": "my-backup-bucket",
             "region": "us-east-1",
-            "prefix": "backups\/",
-            "endpoint": "https:\/\/minio.example.com",
+            "prefix": "backups/",
+            "endpoint": "https://minio.example.com",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -789,7 +789,7 @@ class MysqlServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",
@@ -866,7 +866,7 @@ class MysqlServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",
@@ -1008,7 +1008,7 @@ class MysqlServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",
@@ -1083,7 +1083,7 @@ class MysqlServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",
@@ -1160,7 +1160,7 @@ class MysqlServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",
@@ -1294,10 +1294,6 @@ class MysqlServiceTest(unittest.TestCase):
             "defaultPoolSize": 25.0,
             "port": 6432.0,
             "readWriteSplitting": True,
-            "poolerCpuRequest": "100m",
-            "poolerCpuLimit": "200m",
-            "poolerMemoryRequest": "64Mi",
-            "poolerMemoryLimit": "128Mi",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -1328,10 +1324,6 @@ class MysqlServiceTest(unittest.TestCase):
             "defaultPoolSize": 25.0,
             "port": 6432.0,
             "readWriteSplitting": True,
-            "poolerCpuRequest": "100m",
-            "poolerCpuLimit": "200m",
-            "poolerMemoryRequest": "64Mi",
-            "poolerMemoryLimit": "128Mi",
         }
         headers = {'Content-Type': 'application/json'}
         m.request(
@@ -1346,10 +1338,6 @@ class MysqlServiceTest(unittest.TestCase):
             max_connections=1,
             default_pool_size=1,
             read_write_splitting=False,
-            pooler_cpu_request='<POOLER_CPU_REQUEST>',
-            pooler_cpu_limit='<POOLER_CPU_LIMIT>',
-            pooler_memory_request='<POOLER_MEMORY_REQUEST>',
-            pooler_memory_limit='<POOLER_MEMORY_LIMIT>',
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -1365,10 +1353,6 @@ class MysqlServiceTest(unittest.TestCase):
                 'maxConnections': 1,
                 'defaultPoolSize': 1,
                 'readWriteSplitting': False,
-                'poolerCpuRequest': '<POOLER_CPU_REQUEST>',
-                'poolerCpuLimit': '<POOLER_CPU_LIMIT>',
-                'poolerMemoryRequest': '<POOLER_MEMORY_REQUEST>',
-                'poolerMemoryLimit': '<POOLER_MEMORY_LIMIT>',
             },
         )
         self.assertEqual(response.to_dict(), data)
@@ -1606,7 +1590,7 @@ class MysqlServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",

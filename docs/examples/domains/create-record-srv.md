@@ -14,10 +14,10 @@ result: DnsRecord = domains.create_record_srv(
     domain_id = '<DOMAIN_ID>',
     name = '',
     value = '<VALUE>',
-    ttl = 1,
-    priority = 0,
-    weight = 0,
-    port = 0,
+    ttl = 1, # optional
+    priority = 0, # optional
+    weight = 0, # optional
+    port = 0, # optional
     comment = '<COMMENT>' # optional
 )
 

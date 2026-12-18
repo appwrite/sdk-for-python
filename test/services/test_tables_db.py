@@ -431,7 +431,7 @@ class TablesDBServiceTest(unittest.TestCase):
             "hostname": "db-myproject-mydb.fra.appwrite.center",
             "connectionUser": "appwrite_user",
             "connectionPassword": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-            "connectionString": "postgresql:\/\/user:pass@db-myproject-mydb.fra.appwrite.center:5432\/postgres?sslmode=require",
+            "connectionString": "postgresql://user:pass@db-myproject-mydb.fra.appwrite.center:5432/postgres?sslmode=require",
             "ssl": True,
             "status": "ready",
             "containerStatus": "active",

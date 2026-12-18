@@ -259,6 +259,7 @@ class Sites(Service):
     def list_frameworks(
         self,
         total: Optional[bool] = None,
+        queries: Optional[List[str]] = None,
     ) -> FrameworkList:
         """
         Get a list of all frameworks that are currently available on the server instance.
@@ -267,6 +268,8 @@ class Sites(Service):
         ----------
         total : Optional[bool]
             When set to false, the total count returned will be 0 and will not be calculated.
+        queries : Optional[List[str]]
+            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: key, name, buildRuntime, runtimes
         Returns
         -------
         FrameworkList
@@ -282,6 +285,8 @@ class Sites(Service):
         api_params = {}
         if total is not None:
             api_params['total'] = self._normalize_value(total)
+        if queries is not None:
+            api_params['queries'] = self._normalize_value(queries)
 
         response = self.client.call(
             'get',
@@ -765,7 +770,7 @@ class Sites(Service):
         site_id : str
             Site ID.
         code : InputFile
-            Gzip file with your code package. When used with the Appwrite CLI, pass the path to your code directory, and the CLI will automatically package your code. Use a path that is within the current directory.
+            Tar or gzip-compressed tar file with your code package. When used with the Appwrite CLI, pass the path to your code directory, and the CLI will automatically package your code. Use a path that is within the current directory.
         install_command : Optional[str]
             Install Commands.
         build_command : Optional[str]

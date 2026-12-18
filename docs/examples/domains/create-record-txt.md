@@ -13,8 +13,8 @@ domains = Domains(client)
 result: DnsRecord = domains.create_record_txt(
     domain_id = '<DOMAIN_ID>',
     name = '',
-    ttl = 1,
     value = '<VALUE>', # optional
+    ttl = 1, # optional
     comment = '<COMMENT>' # optional
 )
 

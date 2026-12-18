@@ -12,7 +12,8 @@ client.set_session('') # The user session to authenticate with
 avatars = Avatars(client)
 
 result: Account = avatars.update_photo(
-    file = InputFile.from_path('file.png')
+    file = InputFile.from_path('file.png'),
+    user_id = '<USER_ID>' # optional
 )
 
 print(result.model_dump())

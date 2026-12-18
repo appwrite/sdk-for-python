@@ -56,10 +56,10 @@ class AdvisorServiceTest(unittest.TestCase):
             "$updatedAt": "2020-10-15T06:38:00.000+00:00",
             "appId": "5e5ea5c16897e",
             "type": "lighthouse",
-            "title": "Lighthouse audit for https:\/\/appwrite.io\/",
+            "title": "Lighthouse audit for https://appwrite.io/",
             "summary": "Performance score 78. 4 opportunities found.",
             "targetType": "urls",
-            "target": "https:\/\/appwrite.io\/",
+            "target": "https://appwrite.io/",
             "categories": [],
             "insights": [],
         }

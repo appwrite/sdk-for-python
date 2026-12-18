@@ -97,7 +97,7 @@ class Mongo(Service):
         name : str
             Database display name. Max length: 128 chars.
         version : Optional[str]
-            Database engine version. Defaults to latest for selected engine.
+            Database engine version. Omit to use the recommended default version for the selected engine, which may be lower than the latest supported version.
         specification : Optional[str]
             Specification identifier. Drives the allocated CPU, memory, storage, storage class, and connection ceiling.
         replicas : Optional[float]

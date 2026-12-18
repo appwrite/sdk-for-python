@@ -9,5 +9,7 @@ client.set_session('') # The user session to authenticate with
 
 avatars = Avatars(client)
 
-result = avatars.delete_photo()
+result = avatars.delete_photo(
+    user_id = '<USER_ID>' # optional
+)
 ```

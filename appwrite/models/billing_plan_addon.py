@@ -15,7 +15,13 @@ class BillingPlanAddon(AppwriteModel):
         Addon seats
     projects : Optional[BillingPlanAddonDetails]
         Addon projects
+    probes : Optional[BillingPlanAddonDetails]
+        Addon synthetic checks
+    responders : Optional[BillingPlanAddonDetails]
+        Addon on-call responders
     """
 
     seats: Optional[BillingPlanAddonDetails] = Field(default=None, alias='seats')
     projects: Optional[BillingPlanAddonDetails] = Field(default=None, alias='projects')
+    probes: Optional[BillingPlanAddonDetails] = Field(default=None, alias='probes')
+    responders: Optional[BillingPlanAddonDetails] = Field(default=None, alias='responders')

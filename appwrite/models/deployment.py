@@ -45,6 +45,8 @@ class Deployment(AppwriteModel):
         The build logs.
     buildduration : float
         The current build time in seconds.
+    buildstartedat : Optional[str]
+        Date the build was submitted in ISO 8601 format. Build time counts from here. Null while the deployment waits to be built.
     providerrepositoryname : str
         The name of the vcs provider repository
     providerrepositoryowner : str
@@ -84,6 +86,7 @@ class Deployment(AppwriteModel):
     status: DeploymentStatus = Field(..., alias='status')
     buildlogs: str = Field(..., alias='buildLogs')
     buildduration: float = Field(..., alias='buildDuration')
+    buildstartedat: Optional[str] = Field(default=None, alias='buildStartedAt')
     providerrepositoryname: str = Field(..., alias='providerRepositoryName')
     providerrepositoryowner: str = Field(..., alias='providerRepositoryOwner')
     providerrepositoryurl: str = Field(..., alias='providerRepositoryUrl')

@@ -24,6 +24,10 @@ class AnalyticsMetric(AppwriteModel):
         Total events in the requested range.
     users : Optional[float]
         Unique identified users in the requested range. Anonymous events are not counted. Null on entry and exit page breakdown rows.
+    firstseen : Optional[str]
+        Time of the earliest event with this row&#039;s value in the requested range, in ISO 8601. Set on breakdown rows read from events; null otherwise, including the entry and exit page breakdowns. With `dimensions[]=props` and `propKey=appVersion`, this is when each app version was first seen.
+    lastseen : Optional[str]
+        Time of the latest event with this row&#039;s value in the requested range, in ISO 8601. Null wherever `firstSeen` is.
     visits : Optional[float]
         Total sessions with activity in the requested range. Only the flat aggregate computes it; null on breakdown and time-series rows.
     bouncerate : Optional[float]
@@ -36,6 +40,14 @@ class AnalyticsMetric(AppwriteModel):
         Average scroll depth across events, as a percentage. Only the flat aggregate computes it; null on breakdown and time-series rows.
     engagementtime : Optional[float]
         Average engaged time per session in seconds, counting only foreground time. Sessions that reported no engagement are excluded. Only the flat aggregate computes it; null on breakdown and time-series rows.
+    goalid : Optional[str]
+        Goal ID on a `goal` breakdown row, whose `value` is the goal name; null otherwise.
+    conversions : Optional[float]
+        Unique visitors who completed the goal passed as `goalId`. Null when no goal was passed.
+    conversionevents : Optional[float]
+        Times the goal passed as `goalId` was completed. Null when no goal was passed.
+    conversionrate : Optional[float]
+        Converting visitors as a percentage of the row&#039;s visitors. Null when no goal was passed.
     """
 
     value: Optional[str] = Field(default=None, alias='value')
@@ -45,12 +57,18 @@ class AnalyticsMetric(AppwriteModel):
     pageviews: Optional[float] = Field(default=None, alias='pageviews')
     events: float = Field(..., alias='events')
     users: Optional[float] = Field(default=None, alias='users')
+    firstseen: Optional[str] = Field(default=None, alias='firstSeen')
+    lastseen: Optional[str] = Field(default=None, alias='lastSeen')
     visits: Optional[float] = Field(default=None, alias='visits')
     bouncerate: Optional[float] = Field(default=None, alias='bounceRate')
     visitduration: Optional[float] = Field(default=None, alias='visitDuration')
     viewspervisit: Optional[float] = Field(default=None, alias='viewsPerVisit')
     scrolldepth: Optional[float] = Field(default=None, alias='scrollDepth')
     engagementtime: Optional[float] = Field(default=None, alias='engagementTime')
+    goalid: Optional[str] = Field(default=None, alias='goalId')
+    conversions: Optional[float] = Field(default=None, alias='conversions')
+    conversionevents: Optional[float] = Field(default=None, alias='conversionEvents')
+    conversionrate: Optional[float] = Field(default=None, alias='conversionRate')
 
     @model_validator(mode='before')
     @classmethod

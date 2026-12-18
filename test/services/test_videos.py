@@ -124,7 +124,10 @@ class VideosServiceTest(unittest.TestCase):
             text=json.dumps(data),
             headers=headers,
         )
-        response = self.videos.list_codecs()
+        response = self.videos.list_codecs(
+            queries=[],
+            total=False,
+        )
         request = m.last_request
         url = urlsplit(request.url)
         self.assertEqual(
@@ -132,7 +135,12 @@ class VideosServiceTest(unittest.TestCase):
             '/v1/videos/codecs',
         )
         sent = parse_qs(url.query, keep_blank_values=True)
-        self.assertEqual(sent, {})
+        self.assertEqual(
+            sent,
+            {
+                'total': ['false'],
+            },
+        )
         self.assertEqual(response.to_dict(), data)
 
     @requests_mock.Mocker()

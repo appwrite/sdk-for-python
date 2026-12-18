@@ -9,8 +9,11 @@ from ..models.app_installation_list import AppInstallationList
 from ..models.app_installation import AppInstallation
 from ..models.membership_list import MembershipList
 from ..models.membership import Membership
-from ..input_file import InputFile
 from ..models.preferences import Preferences
+from ..models.sso_domain_list import SsoDomainList
+from ..models.sso_domain import SsoDomain
+from ..models.sso_provider_list import SsoProviderList
+from ..models.sso_provider import SsoProvider
 
 T = TypeVar('T')
 
@@ -857,169 +860,6 @@ class Teams(Service):
 
         return self._parse_response(response, model=Membership)
 
-    def get_photo(
-        self,
-        team_id: str,
-        width: Optional[float] = None,
-        height: Optional[float] = None,
-        quality: Optional[float] = None,
-        output: Optional[str] = None,
-    ) -> bytes:
-        """
-        Returns the photo of a team: the uploaded photo (see teams.updatePhoto), else the initials of the team name, else a built-in static placeholder.
-
-        Parameters
-        ----------
-        team_id : str
-            Team ID.
-        width : Optional[float]
-            Output image width in pixels. Pass an integer between 0 and 2000. Defaults to 256.
-        height : Optional[float]
-            Output image height in pixels. Pass an integer between 0 and 2000. Defaults to 256.
-        quality : Optional[float]
-            Output image quality between 0 and 100. Defaults to 100.
-        output : Optional[str]
-            Output image format. Defaults to 'png'.
-        Returns
-        -------
-        bytes
-            Response as bytes
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/teams/{teamId}/photo'
-        api_params = {}
-        if team_id is None or team_id == '':
-            raise AppwriteException('Missing required parameter: "team_id"')
-        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
-        if width is not None:
-            api_params['width'] = self._normalize_value(width)
-        if height is not None:
-            api_params['height'] = self._normalize_value(height)
-        if quality is not None:
-            api_params['quality'] = self._normalize_value(quality)
-        if output is not None:
-            api_params['output'] = self._normalize_value(output)
-
-        response = self.client.call(
-            'get',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'accept': 'image/*',
-            },
-            api_params,
-        )
-
-        return response
-
-    def update_photo(
-        self,
-        team_id: str,
-        file: InputFile,
-        on_progress=None,
-        model_type: Type[T] = dict,
-    ) -> Team[T]:
-        """
-        Update the photo of a team. Updating an already customized photo replaces it. The image must be at most 5MB and is sent in a single request.
-
-        Parameters
-        ----------
-        team_id : str
-            Team ID.
-        file : InputFile
-            Binary image file of at most 5MB. Allowed file types are png, jpg, jpeg, and webp.
-        on_progress : callable, optional
-            Optional callback for upload progress
-
-        model_type : Type[T], optional
-            Pydantic model class for the user-defined data. Defaults to dict for backward compatibility.
-
-        Returns
-        -------
-        Team[T]
-            API response as a typed Pydantic model
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/teams/{teamId}/photo'
-        api_params = {}
-        if team_id is None or team_id == '':
-            raise AppwriteException('Missing required parameter: "team_id"')
-        if file is None:
-            raise AppwriteException('Missing required parameter: "file"')
-        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
-        api_params['file'] = self._normalize_value(file)
-
-        param_name = 'file'
-
-        upload_id = ''
-
-        response = self.client.chunked_upload(
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'multipart/form-data',
-                'accept': 'application/json',
-            },
-            api_params,
-            param_name,
-            on_progress,
-            upload_id,
-            method='put',
-        )
-
-        return Team.with_data(response, model_type)
-
-    def delete_photo(
-        self,
-        team_id: str,
-    ) -> Dict[str, Any]:
-        """
-        Delete the photo of a team and store the built-in static placeholder in its place. The placeholder is the team's photo from then on, so it takes priority over the initials of the team name until a new photo is uploaded with teams.updatePhoto.
-
-        Parameters
-        ----------
-        team_id : str
-            Team ID.
-        Returns
-        -------
-        Dict[str, Any]
-            API response as a dictionary
-
-        Raises
-        ------
-        AppwriteException
-            If API request fails
-        """
-
-        api_path = '/teams/{teamId}/photo'
-        api_params = {}
-        if team_id is None or team_id == '':
-            raise AppwriteException('Missing required parameter: "team_id"')
-        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
-
-        response = self.client.call(
-            'delete',
-            api_path,
-            {
-                'X-Appwrite-Project': self.client.get_config('project'),
-                'content-type': 'application/json',
-                'accept': 'application/json',
-            },
-            api_params,
-        )
-
-        return response
-
     def get_prefs(
         self,
         team_id: str,
@@ -1114,3 +954,619 @@ class Teams(Service):
         )
 
         return Preferences.with_data(response, model_type)
+
+    def list_sso_domains(
+        self,
+        team_id: str,
+        queries: Optional[List[str]] = None,
+        total: Optional[bool] = None,
+    ) -> SsoDomainList:
+        """
+        List the domains a team claimed for single sign-on, with their verification status and the TXT record that proves each one.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        queries : Optional[List[str]]
+            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: domain, status
+        total : Optional[bool]
+            When set to false, the total count returned will be 0 and will not be calculated.
+        Returns
+        -------
+        SsoDomainList
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/domains'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        if queries is not None:
+            api_params['queries'] = self._normalize_value(queries)
+        if total is not None:
+            api_params['total'] = self._normalize_value(total)
+
+        response = self.client.call(
+            'get',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return self._parse_response(response, model=SsoDomainList)
+
+    def create_sso_domain(
+        self,
+        team_id: str,
+        domain: str,
+    ) -> SsoDomain:
+        """
+        Claim a domain for the team's single sign-on. Prove the team owns it by adding the TXT record the response names (`recordName` holding `recordValue`), then verify it with `updateSSODomainStatus`. The team's identity providers sign in only emails on its verified domains.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        domain : str
+            Domain, for example `example.com`.
+        Returns
+        -------
+        SsoDomain
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/domains'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if domain is None:
+            raise AppwriteException('Missing required parameter: "domain"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_params['domain'] = self._normalize_value(domain)
+
+        response = self.client.call(
+            'post',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'content-type': 'application/json',
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return self._parse_response(response, model=SsoDomain)
+
+    def get_sso_domain(
+        self,
+        team_id: str,
+        domain_id: str,
+    ) -> SsoDomain:
+        """
+        Get one of a team's SSO domains, with its verification status and the TXT record that proves it.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        domain_id : str
+            Domain ID.
+        Returns
+        -------
+        SsoDomain
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/domains/{domainId}'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if domain_id is None or domain_id == '':
+            raise AppwriteException('Missing required parameter: "domain_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
+
+        response = self.client.call(
+            'get',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return self._parse_response(response, model=SsoDomain)
+
+    def delete_sso_domain(
+        self,
+        team_id: str,
+        domain_id: str,
+    ) -> Dict[str, Any]:
+        """
+        Release one of a team's SSO domains. The team's identity providers stop signing in emails on it; people who already joined stay members.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        domain_id : str
+            Domain ID.
+        Returns
+        -------
+        Dict[str, Any]
+            API response as a dictionary
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/domains/{domainId}'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if domain_id is None or domain_id == '':
+            raise AppwriteException('Missing required parameter: "domain_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
+
+        response = self.client.call(
+            'delete',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'content-type': 'application/json',
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return response
+
+    def update_sso_domain_status(
+        self,
+        team_id: str,
+        domain_id: str,
+    ) -> SsoDomain:
+        """
+        Verify a team's SSO domain: checks the TXT record the domain names (`recordName` holding `recordValue`), and marks the domain verified when it is there.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        domain_id : str
+            Domain ID.
+        Returns
+        -------
+        SsoDomain
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/domains/{domainId}/status'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if domain_id is None or domain_id == '':
+            raise AppwriteException('Missing required parameter: "domain_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_path = api_path.replace('{domainId}', self._encode_path(domain_id))
+
+        response = self.client.call(
+            'patch',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'content-type': 'application/json',
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return self._parse_response(response, model=SsoDomain)
+
+    def list_sso_providers(
+        self,
+        team_id: str,
+        queries: Optional[List[str]] = None,
+        total: Optional[bool] = None,
+    ) -> SsoProviderList:
+        """
+        List the team's identity providers for single sign-on. Client secrets are never returned.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        queries : Optional[List[str]]
+            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long. You may filter on the following attributes: name, type, enabled
+        total : Optional[bool]
+            When set to false, the total count returned will be 0 and will not be calculated.
+        Returns
+        -------
+        SsoProviderList
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/providers'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        if queries is not None:
+            api_params['queries'] = self._normalize_value(queries)
+        if total is not None:
+            api_params['total'] = self._normalize_value(total)
+
+        response = self.client.call(
+            'get',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return self._parse_response(response, model=SsoProviderList)
+
+    def create_oidc_sso_provider(
+        self,
+        team_id: str,
+        name: str,
+        roles: List[str],
+        client_id: str,
+        client_secret: str,
+        well_known_url: Optional[str] = None,
+        authorization_url: Optional[str] = None,
+        token_url: Optional[str] = None,
+        user_info_url: Optional[str] = None,
+        enabled: Optional[bool] = None,
+    ) -> SsoProvider:
+        """
+        Connect an OpenID Connect identity provider to the team for single sign-on. People with an email on one of the team's verified SSO domains sign in through it and join the team with its roles. Pass the discovery URL; the authorization, token and user info URLs override what it publishes. Only team owners can connect identity providers.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        name : str
+            Name people see when they choose how to sign in, for example `Okta`.
+        roles : List[str]
+            Roles people get when they join the team through this identity provider, for example `["developer"]`. At least one is required.
+        client_id : str
+            Client ID of the application registered at the identity provider.
+        client_secret : str
+            Client secret of that application.
+        well_known_url : Optional[str]
+            OpenID Connect discovery URL, for example `https://example.okta.com/.well-known/openid-configuration`.
+        authorization_url : Optional[str]
+            Authorization endpoint. Required without a discovery URL.
+        token_url : Optional[str]
+            Token endpoint. Required without a discovery URL.
+        user_info_url : Optional[str]
+            User info endpoint. Required without a discovery URL.
+        enabled : Optional[bool]
+            Whether people can sign in through the identity provider.
+        Returns
+        -------
+        SsoProvider
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/providers/oidc'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if name is None:
+            raise AppwriteException('Missing required parameter: "name"')
+        if roles is None:
+            raise AppwriteException('Missing required parameter: "roles"')
+        if client_id is None:
+            raise AppwriteException('Missing required parameter: "client_id"')
+        if client_secret is None:
+            raise AppwriteException('Missing required parameter: "client_secret"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_params['name'] = self._normalize_value(name)
+        api_params['roles'] = self._normalize_value(roles)
+        api_params['clientId'] = self._normalize_value(client_id)
+        api_params['clientSecret'] = self._normalize_value(client_secret)
+        if well_known_url is not None:
+            api_params['wellKnownURL'] = self._normalize_value(well_known_url)
+        if authorization_url is not None:
+            api_params['authorizationURL'] = self._normalize_value(authorization_url)
+        if token_url is not None:
+            api_params['tokenURL'] = self._normalize_value(token_url)
+        if user_info_url is not None:
+            api_params['userInfoURL'] = self._normalize_value(user_info_url)
+        if enabled is not None:
+            api_params['enabled'] = self._normalize_value(enabled)
+
+        response = self.client.call(
+            'post',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'content-type': 'application/json',
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return self._parse_response(response, model=SsoProvider)
+
+    def update_oidc_sso_provider(
+        self,
+        team_id: str,
+        provider_id: str,
+        name: str,
+        roles: List[str],
+        client_id: str,
+        client_secret: Optional[str] = None,
+        well_known_url: Optional[str] = None,
+        authorization_url: Optional[str] = None,
+        token_url: Optional[str] = None,
+        user_info_url: Optional[str] = None,
+        enabled: Optional[bool] = None,
+    ) -> SsoProvider:
+        """
+        Update one of the team's OpenID Connect identity providers. Omit the client secret to keep the stored one. Only team owners can change identity providers.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        provider_id : str
+            Identity provider ID.
+        name : str
+            Name people see when they choose how to sign in.
+        roles : List[str]
+            Roles people get when they join the team through this identity provider. At least one is required.
+        client_id : str
+            Client ID of the application registered at the identity provider.
+        client_secret : Optional[str]
+            Client secret of that application. Omit to keep the stored one.
+        well_known_url : Optional[str]
+            OpenID Connect discovery URL.
+        authorization_url : Optional[str]
+            Authorization endpoint. Required without a discovery URL.
+        token_url : Optional[str]
+            Token endpoint. Required without a discovery URL.
+        user_info_url : Optional[str]
+            User info endpoint. Required without a discovery URL.
+        enabled : Optional[bool]
+            Whether people can sign in through the identity provider.
+        Returns
+        -------
+        SsoProvider
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/providers/oidc/{providerId}'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if provider_id is None or provider_id == '':
+            raise AppwriteException('Missing required parameter: "provider_id"')
+        if name is None:
+            raise AppwriteException('Missing required parameter: "name"')
+        if roles is None:
+            raise AppwriteException('Missing required parameter: "roles"')
+        if client_id is None:
+            raise AppwriteException('Missing required parameter: "client_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_path = api_path.replace('{providerId}', self._encode_path(provider_id))
+        api_params['name'] = self._normalize_value(name)
+        api_params['roles'] = self._normalize_value(roles)
+        api_params['clientId'] = self._normalize_value(client_id)
+        if client_secret is not None:
+            api_params['clientSecret'] = self._normalize_value(client_secret)
+        if well_known_url is not None:
+            api_params['wellKnownURL'] = self._normalize_value(well_known_url)
+        if authorization_url is not None:
+            api_params['authorizationURL'] = self._normalize_value(authorization_url)
+        if token_url is not None:
+            api_params['tokenURL'] = self._normalize_value(token_url)
+        if user_info_url is not None:
+            api_params['userInfoURL'] = self._normalize_value(user_info_url)
+        if enabled is not None:
+            api_params['enabled'] = self._normalize_value(enabled)
+
+        response = self.client.call(
+            'put',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'content-type': 'application/json',
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return self._parse_response(response, model=SsoProvider)
+
+    def get_sso_provider(
+        self,
+        team_id: str,
+        provider_id: str,
+    ) -> SsoProvider:
+        """
+        Get one of the team's identity providers for single sign-on. The client secret is never returned.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        provider_id : str
+            Identity provider ID.
+        Returns
+        -------
+        SsoProvider
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/providers/{providerId}'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if provider_id is None or provider_id == '':
+            raise AppwriteException('Missing required parameter: "provider_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_path = api_path.replace('{providerId}', self._encode_path(provider_id))
+
+        response = self.client.call(
+            'get',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return self._parse_response(response, model=SsoProvider)
+
+    def delete_sso_provider(
+        self,
+        team_id: str,
+        provider_id: str,
+    ) -> Dict[str, Any]:
+        """
+        Disconnect one of the team's identity providers. People who joined through it stay members.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        provider_id : str
+            Identity provider ID.
+        Returns
+        -------
+        Dict[str, Any]
+            API response as a dictionary
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/providers/{providerId}'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if provider_id is None or provider_id == '':
+            raise AppwriteException('Missing required parameter: "provider_id"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_path = api_path.replace('{providerId}', self._encode_path(provider_id))
+
+        response = self.client.call(
+            'delete',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'content-type': 'application/json',
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return response
+
+    def update_sso_required(
+        self,
+        team_id: str,
+        required: bool,
+        model_type: Type[T] = dict,
+    ) -> Team[T]:
+        """
+        Require single sign-on for a team, or stop requiring it. While required, members with an email on the team's verified domains can reach the team only on a session from single sign-on. Owners are never required: they can always sign in with any method, so a broken identity provider cannot lock the team out. Requiring it needs a verified domain and an enabled identity provider.
+
+        Parameters
+        ----------
+        team_id : str
+            Team ID.
+        required : bool
+            Whether members on the team's verified domains must reach it through single sign-on. Owners are exempt and can always sign in with any method.
+        model_type : Type[T], optional
+            Pydantic model class for the user-defined data. Defaults to dict for backward compatibility.
+
+        Returns
+        -------
+        Team[T]
+            API response as a typed Pydantic model
+
+        Raises
+        ------
+        AppwriteException
+            If API request fails
+        """
+
+        api_path = '/teams/{teamId}/sso/required'
+        api_params = {}
+        if team_id is None or team_id == '':
+            raise AppwriteException('Missing required parameter: "team_id"')
+        if required is None:
+            raise AppwriteException('Missing required parameter: "required"')
+        api_path = api_path.replace('{teamId}', self._encode_path(team_id))
+        api_params['required'] = self._normalize_value(required)
+
+        response = self.client.call(
+            'patch',
+            api_path,
+            {
+                'X-Appwrite-Project': self.client.get_config('project'),
+                'content-type': 'application/json',
+                'accept': 'application/json',
+            },
+            api_params,
+        )
+
+        return Team.with_data(response, model_type)

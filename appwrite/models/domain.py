@@ -34,6 +34,10 @@ class Domain(AppwriteModel):
         Renewal price (in cents).
     transferstatus : Optional[DomainTransferStatusEnum]
         Transfer status for domains being transferred in. Null when the domain is not being transferred.
+    registrantverificationemail : Optional[str]
+        Registrant email address that still has to be confirmed. Null when no verification is pending.
+    registrantverificationdeadline : Optional[str]
+        Date by which the registrant must confirm their email address, in ISO 8601 format. The domain can be suspended once it passes. Null when no verification is pending.
     teamid : str
         Team ID.
     dnsrecords : List[DnsRecord]
@@ -51,6 +55,8 @@ class Domain(AppwriteModel):
     autorenewal: bool = Field(..., alias='autoRenewal')
     renewalprice: float = Field(..., alias='renewalPrice')
     transferstatus: Optional[DomainTransferStatusEnum] = Field(default=None, alias='transferStatus')
+    registrantverificationemail: Optional[str] = Field(default=None, alias='registrantVerificationEmail')
+    registrantverificationdeadline: Optional[str] = Field(default=None, alias='registrantVerificationDeadline')
     teamid: str = Field(..., alias='teamId')
     dnsrecords: List[DnsRecord] = Field(..., alias='dnsRecords')
 

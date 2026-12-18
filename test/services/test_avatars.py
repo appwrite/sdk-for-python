@@ -280,6 +280,7 @@ class AvatarsServiceTest(unittest.TestCase):
         )
         response = self.avatars.update_photo(
             InputFile.from_bytes(bytearray(), "example.file"),
+            user_id='<USER_ID>',
         )
         request = m.last_request
         url = urlsplit(request.url)
@@ -298,6 +299,7 @@ class AvatarsServiceTest(unittest.TestCase):
             sent,
             {
                 'file': '',
+                'userId': '<USER_ID>',
             },
         )
         self.assertEqual(response.to_dict(), data)
@@ -312,7 +314,9 @@ class AvatarsServiceTest(unittest.TestCase):
             text=json.dumps(data),
             headers=headers,
         )
-        response = self.avatars.delete_photo()
+        response = self.avatars.delete_photo(
+            user_id='<USER_ID>',
+        )
         request = m.last_request
         url = urlsplit(request.url)
         self.assertEqual(
@@ -320,7 +324,12 @@ class AvatarsServiceTest(unittest.TestCase):
             '/v1/avatars/photo',
         )
         sent = json.loads(request.body or '{}')
-        self.assertEqual(sent, {})
+        self.assertEqual(
+            sent,
+            {
+                'userId': '<USER_ID>',
+            },
+        )
         self.assertEqual(response, data)
 
     @requests_mock.Mocker()
@@ -419,4 +428,105 @@ class AvatarsServiceTest(unittest.TestCase):
                 'output': ['jpeg'],
             },
         )
+        self.assertEqual(response, data)
+
+    @requests_mock.Mocker()
+    def test_get_team_photo(self, m):
+        data = bytearray()
+        headers = {'Content-Type': 'application/octet-stream'}
+        m.request(
+            'GET',
+            requests_mock.ANY,
+            body=data,
+            headers=headers,
+        )
+        response = self.avatars.get_team_photo(
+            '<TEAM_ID>',
+            width=1,
+            height=1,
+            quality=1,
+            output='png',
+        )
+        request = m.last_request
+        url = urlsplit(request.url)
+        self.assertEqual(
+            unquote(url.path),
+            '/v1/avatars/teams/<TEAM_ID>/photo',
+        )
+        sent = parse_qs(url.query, keep_blank_values=True)
+        self.assertEqual(
+            sent,
+            {
+                'width': ['1'],
+                'height': ['1'],
+                'quality': ['1'],
+                'output': ['png'],
+            },
+        )
+        self.assertEqual(response, data)
+
+    @requests_mock.Mocker()
+    def test_update_team_photo(self, m):
+        data = {
+            "$id": "5e5ea5c16897e",
+            "$createdAt": "2020-10-15T06:38:00.000+00:00",
+            "$updatedAt": "2020-10-15T06:38:00.000+00:00",
+            "name": "VIP",
+            "total": 7.0,
+            "prefs": {},
+            "ssoRequired": True,
+        }
+        headers = {'Content-Type': 'application/json'}
+        m.request(
+            'PUT',
+            requests_mock.ANY,
+            text=json.dumps(data),
+            headers=headers,
+        )
+        response = self.avatars.update_team_photo(
+            '<TEAM_ID>',
+            InputFile.from_bytes(bytearray(), "example.file"),
+        )
+        request = m.last_request
+        url = urlsplit(request.url)
+        self.assertEqual(
+            unquote(url.path),
+            '/v1/avatars/teams/<TEAM_ID>/photo',
+        )
+        sent = dict(
+            re.findall(
+                r'form-data; name="([^"\[]+)[^\r\n]*\r\n(?:[^\r\n]+\r\n)*\r\n(.*?)\r\n--',
+                request.body.decode('latin-1'),
+                re.S,
+            )
+        )
+        self.assertEqual(
+            sent,
+            {
+                'file': '',
+            },
+        )
+        self.assertEqual(response.to_dict(), data)
+
+    @requests_mock.Mocker()
+    def test_delete_team_photo(self, m):
+        data = ''
+        headers = {'Content-Type': 'application/json'}
+        m.request(
+            'DELETE',
+            requests_mock.ANY,
+            text=json.dumps(data),
+            headers=headers,
+        )
+        response = self.avatars.delete_team_photo(
+            '<TEAM_ID>',
+        )
+        request = m.last_request
+        url = urlsplit(request.url)
+        self.assertEqual(
+            unquote(url.path),
+            '/v1/avatars/teams/<TEAM_ID>/photo',
+        )
+        sent = json.loads(request.body or '{}')
+        self.assertEqual(sent, {})
         self.assertEqual(response, data)

@@ -526,7 +526,7 @@ class TablesDB(Service):
         name : Optional[str]
             Database name. Max length: 128 chars.
         enabled : Optional[bool]
-            Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled.
+            Is database enabled? When set to 'disabled', users cannot access the database but Server SDKs with an API key can still read and write to the database. No data is lost when this is toggled. By default, the current setting is kept.
         description : Optional[str]
             Optional description for the database.
         specification : Optional[str]
@@ -4409,6 +4409,7 @@ class TablesDB(Service):
         """
         Creates an index on the columns listed. Your index should include all the columns you will query in a single request.
         Type can be `key`, `fulltext`, `unique`, `spatial`, or `trigram`. `trigram` is only available on PostgreSQL and lets `contains`, `startsWith`, and `endsWith` queries on string columns use an index.
+        Relationship columns can be indexed only on the side that stores the related ID on this table: either side of a one-to-one, the parent side of a many-to-one, or the child side of a one-to-many. Many-to-many relationships, the parent side of a one-to-many, and the child side of a many-to-one store nothing on this table and cannot be indexed.
 
         Parameters
         ----------
@@ -4997,7 +4998,7 @@ class TablesDB(Service):
         table_id : str
             Table ID. You can create a new table using the TablesDB service [server integration](https://appwrite.io/docs/products/databases/tables#create-table).
         queries : Optional[List[str]]
-            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed, each 4096 characters long.
+            Array of query strings generated using the Query class provided by the SDK. [Learn more about queries](https://appwrite.io/docs/queries). Maximum of 100 queries are allowed.
         transaction_id : Optional[str]
             Transaction ID to read uncommitted changes within the transaction.
         total : Optional[bool]

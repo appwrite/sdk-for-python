@@ -10,7 +10,10 @@ client.set_session('') # The user session to authenticate with
 
 videos = Videos(client)
 
-result: VideoCodecList = videos.list_codecs()
+result: VideoCodecList = videos.list_codecs(
+    queries = [], # optional
+    total = False # optional
+)
 
 print(result.model_dump())
 ```

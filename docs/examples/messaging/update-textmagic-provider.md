@@ -16,7 +16,7 @@ result: Provider = messaging.update_textmagic_provider(
     enabled = False, # optional
     username = '<USERNAME>', # optional
     api_key = '<API_KEY>', # optional
-    from = '<FROM>' # optional
+    xfrom = '<FROM>' # optional
 )
 
 print(result.model_dump())
